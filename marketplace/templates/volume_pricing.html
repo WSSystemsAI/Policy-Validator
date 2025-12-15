@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+
+{% block title %}Volume Pricing - {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-12">
+    <!-- Header -->
+    <div class="text-center mb-12">
+        <h1 class="text-4xl font-bold text-gray-800 mb-4">Volume & Team Pricing</h1>
+        <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+            Save up to 50% with volume licensing. Perfect for teams, schools, and enterprises.
+        </p>
+    </div>
+
+    <!-- Benefits -->
+    <div class="grid md:grid-cols-4 gap-6 mb-16">
+        <div class="bg-white rounded-xl shadow-lg p-6 text-center">
+            <div class="text-4xl mb-4">💰</div>
+            <h3 class="font-bold text-gray-800 mb-2">Up to 50% Off</h3>
+            <p class="text-gray-600 text-sm">Significant discounts at scale</p>
+        </div>
+        <div class="bg-white rounded-xl shadow-lg p-6 text-center">
+            <div class="text-4xl mb-4">👥</div>
+            <h3 class="font-bold text-gray-800 mb-2">Team Management</h3>
+            <p class="text-gray-600 text-sm">Admin dashboard & user controls</p>
+        </div>
+        <div class="bg-white rounded-xl shadow-lg p-6 text-center">
+            <div class="text-4xl mb-4">📊</div>
+            <h3 class="font-bold text-gray-800 mb-2">Progress Reports</h3>
+            <p class="text-gray-600 text-sm">Track team usage & performance</p>
+        </div>
+        <div class="bg-white rounded-xl shadow-lg p-6 text-center">
+            <div class="text-4xl mb-4">🎯</div>
+            <h3 class="font-bold text-gray-800 mb-2">Priority Support</h3>
+            <p class="text-gray-600 text-sm">Dedicated account manager</p>
+        </div>
+    </div>
+
+    <!-- Volume Calculator -->
+    <div class="bg-gradient-to-r from-accent to-secondary rounded-xl p-8 text-white mb-16">
+        <h2 class="text-2xl font-bold mb-6 text-center">Quick Price Calculator</h2>
+        <div class="max-w-2xl mx-auto">
+            <div class="grid md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm mb-2">Select Product</label>
+                    <select id="calc-product" class="w-full px-4 py-3 rounded-lg text-gray-800" onchange="updateCalculator()">
+                        <option value="">Choose a product...</option>
+                        {% for category, products in products_by_category.items() %}
+                        <optgroup label="{{ category|title }}">
+                            {% for item in products %}
+                            <option value="{{ item.product.id }}">{{ item.product.name }}</option>
+                            {% endfor %}
+                        </optgroup>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm mb-2">Number of Seats</label>
+                    <input type="number" id="calc-seats" min="5" value="25"
+                           class="w-full px-4 py-3 rounded-lg text-gray-800"
+                           onchange="updateCalculator()">
+                </div>
+            </div>
+            <div id="calc-result" class="mt-6 p-4 bg-white bg-opacity-10 rounded-lg hidden">
+                <div class="grid md:grid-cols-3 gap-4 text-center">
+                    <div>
+                        <div class="text-sm opacity-75">Per Seat</div>
+                        <div id="calc-per-seat" class="text-2xl font-bold">-</div>
+                    </div>
+                    <div>
+                        <div class="text-sm opacity-75">Total Price</div>
+                        <div id="calc-total" class="text-2xl font-bold text-primary">-</div>
+                    </div>
+                    <div>
+                        <div class="text-sm opacity-75">You Save</div>
+                        <div id="calc-savings" class="text-2xl font-bold text-green-400">-</div>
+                    </div>
+                </div>
+            </div>
+            <div class="text-center mt-6">
+                <a href="{{ url_for('volume_quote') }}" id="quote-btn"
+                   class="inline-block bg-primary px-8 py-3 rounded-lg font-bold hover:bg-opacity-80 transition">
+                    Get Custom Quote
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Products with Volume Pricing -->
+    {% for category, products in products_by_category.items() %}
+    <div class="mb-12">
+        <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center">
+            <span class="bg-primary text-white px-3 py-1 rounded-lg mr-3 text-sm">{{ category|upper }}</span>
+            Volume Pricing
+        </h2>
+
+        <div class="grid md:grid-cols-2 gap-6">
+            {% for item in products %}
+            <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+                <div class="p-6">
+                    <div class="flex items-start justify-between mb-4">
+                        <div>
+                            <span class="text-3xl mr-2">{{ item.product.icon }}</span>
+                            <h3 class="text-xl font-bold text-gray-800 inline">{{ item.product.name }}</h3>
+                            <p class="text-gray-600 mt-1">{{ item.product.tagline }}</p>
+                        </div>
+                    </div>
+
+                    <!-- Pricing Tiers -->
+                    <div class="space-y-3">
+                        {% for tier in item.tiers %}
+                        <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                            <div>
+                                <span class="font-medium text-gray-800">{{ tier.min_seats }}-{{ tier.max_seats }} seats</span>
+                                <span class="text-green-600 text-sm ml-2">{{ tier.discount_percent|int }}% off</span>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-xl font-bold text-primary">${{ "%.2f"|format(tier.price_per_seat) }}</span>
+                                <span class="text-gray-500 text-sm">/seat</span>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mt-4 flex gap-3">
+                        <a href="{{ url_for('volume_quote', product_id=item.product.id) }}"
+                           class="flex-1 bg-primary text-white text-center py-2 rounded-lg hover:bg-opacity-80 transition">
+                            Request Quote
+                        </a>
+                        <a href="{{ url_for('product_detail', product_id=item.product.id) }}"
+                           class="flex-1 border border-gray-300 text-gray-700 text-center py-2 rounded-lg hover:bg-gray-50 transition">
+                            View Details
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endfor %}
+
+    <!-- Enterprise CTA -->
+    <div class="bg-gray-100 rounded-xl p-8 text-center">
+        <h2 class="text-2xl font-bold text-gray-800 mb-4">Need 200+ Seats?</h2>
+        <p class="text-gray-600 mb-6 max-w-2xl mx-auto">
+            Contact us for enterprise pricing, custom integrations, and dedicated support.
+            We offer special rates for educational institutions and non-profits.
+        </p>
+        <a href="{{ url_for('contact') }}" class="inline-block bg-secondary text-white px-8 py-3 rounded-lg font-bold hover:bg-opacity-80 transition">
+            Contact Enterprise Sales
+        </a>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function updateCalculator() {
+    const productId = document.getElementById('calc-product').value;
+    const seats = parseInt(document.getElementById('calc-seats').value);
+    const resultDiv = document.getElementById('calc-result');
+
+    if (!productId || !seats || seats < 5) {
+        resultDiv.classList.add('hidden');
+        return;
+    }
+
+    try {
+        const response = await fetch(`/api/volume-pricing/${productId}?seats=${seats}`);
+        const data = await response.json();
+
+        if (data.pricing) {
+            document.getElementById('calc-per-seat').textContent = `$${data.pricing.price_per_seat.toFixed(2)}`;
+            document.getElementById('calc-total').textContent = `$${data.pricing.total_price.toFixed(2)}`;
+            document.getElementById('calc-savings').textContent = `$${data.pricing.savings.toFixed(2)}`;
+            document.getElementById('quote-btn').href = `/volume-quote?product_id=${productId}&seats=${seats}`;
+            resultDiv.classList.remove('hidden');
+        } else {
+            resultDiv.classList.add('hidden');
+            alert('No volume pricing available for this quantity. Try a different number of seats.');
+        }
+    } catch (error) {
+        console.error('Error:', error);
+    }
+}
+</script>
+{% endblock %}

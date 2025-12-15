@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{{ site_name }}{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#e94560',
+                        secondary: '#1a1a2e',
+                        accent: '#0f3460',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col">
+    <!-- Navigation -->
+    <nav class="gradient-bg text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex justify-between items-center py-4">
+                <!-- Logo -->
+                <a href="{{ url_for('home') }}" class="flex items-center space-x-2">
+                    <span class="text-2xl">🚀</span>
+                    <span class="text-xl font-bold text-primary">{{ site_name }}</span>
+                </a>
+
+                <!-- Nav Links -->
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="{{ url_for('home') }}" class="hover:text-primary transition">Home</a>
+                    <a href="{{ url_for('products') }}" class="hover:text-primary transition">Products</a>
+                    <div class="relative group">
+                        <button class="hover:text-primary transition">Categories ▾</button>
+                        <div class="absolute hidden group-hover:block bg-white text-gray-800 rounded-lg shadow-lg py-2 w-48 mt-2">
+                            {% for cat, count in categories.items() %}
+                            <a href="{{ url_for('products', category=cat.value) }}"
+                               class="block px-4 py-2 hover:bg-gray-100">
+                                {{ cat.value|title }} ({{ count }})
+                            </a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <a href="{{ url_for('volume_pricing') }}" class="hover:text-primary transition">Volume Pricing</a>
+                    <a href="{{ url_for('about') }}" class="hover:text-primary transition">About</a>
+                    <a href="{{ url_for('contact') }}" class="hover:text-primary transition">Contact</a>
+                </div>
+
+                <!-- Cart -->
+                <a href="{{ url_for('cart') }}" class="flex items-center space-x-2 bg-primary px-4 py-2 rounded-lg hover:bg-opacity-80 transition">
+                    <span>🛒</span>
+                    <span>Cart ({{ cart_count }})</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="max-w-7xl mx-auto px-4 mt-4">
+        {% for category, message in messages %}
+        <div class="p-4 rounded-lg mb-2 {% if category == 'error' %}bg-red-100 text-red-700{% elif category == 'success' %}bg-green-100 text-green-700{% else %}bg-blue-100 text-blue-700{% endif %}">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <!-- Main Content -->
+    <main class="flex-grow">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="gradient-bg text-white mt-16">
+        <div class="max-w-7xl mx-auto px-4 py-12">
+            <div class="grid md:grid-cols-4 gap-8">
+                <!-- About -->
+                <div>
+                    <h3 class="text-lg font-bold mb-4 text-primary">{{ site_name }}</h3>
+                    <p class="text-gray-300 text-sm">{{ site_tagline }}</p>
+                    <p class="text-gray-400 text-sm mt-2">Automate your workflow with professional Python tools.</p>
+                </div>
+
+                <!-- Products -->
+                <div>
+                    <h3 class="text-lg font-bold mb-4">Products</h3>
+                    <ul class="space-y-2 text-gray-300 text-sm">
+                        <li><a href="{{ url_for('products', category='career') }}" class="hover:text-primary">Career Tools</a></li>
+                        <li><a href="{{ url_for('products', category='business') }}" class="hover:text-primary">Business Tools</a></li>
+                        <li><a href="{{ url_for('products', category='data') }}" class="hover:text-primary">Data Tools</a></li>
+                        <li><a href="{{ url_for('products', category='productivity') }}" class="hover:text-primary">Productivity</a></li>
+                    </ul>
+                </div>
+
+                <!-- Support -->
+                <div>
+                    <h3 class="text-lg font-bold mb-4">Support</h3>
+                    <ul class="space-y-2 text-gray-300 text-sm">
+                        <li><a href="{{ url_for('contact') }}" class="hover:text-primary">Contact Us</a></li>
+                        <li><a href="#" class="hover:text-primary">Documentation</a></li>
+                        <li><a href="#" class="hover:text-primary">FAQ</a></li>
+                        <li><a href="#" class="hover:text-primary">Refund Policy</a></li>
+                    </ul>
+                </div>
+
+                <!-- Newsletter -->
+                <div>
+                    <h3 class="text-lg font-bold mb-4">Stay Updated</h3>
+                    <p class="text-gray-300 text-sm mb-4">Get notified about new tools and updates.</p>
+                    <form class="flex">
+                        <input type="email" placeholder="your@email.com"
+                               class="flex-grow px-3 py-2 rounded-l-lg text-gray-800 text-sm">
+                        <button type="submit" class="bg-primary px-4 py-2 rounded-r-lg hover:bg-opacity-80">
+                            →
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="border-t border-gray-700 mt-8 pt-8 text-center text-gray-400 text-sm">
+                <p>© 2025 {{ site_name }}. All rights reserved.</p>
+                <p class="mt-1">Built with 🐍 Python | Powered by Stripe</p>
+            </div>
+        </div>
+    </footer>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

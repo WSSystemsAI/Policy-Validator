@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Products - {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-12">
+    <!-- Header -->
+    <div class="text-center mb-12">
+        <h1 class="text-4xl font-bold mb-4">
+            {% if current_category %}
+            {{ current_category|title }} Tools
+            {% else %}
+            All Products
+            {% endif %}
+        </h1>
+        <p class="text-gray-600">Professional automation tools to boost your productivity</p>
+    </div>
+
+    <!-- Filters -->
+    <div class="flex flex-wrap justify-center gap-3 mb-12">
+        <a href="{{ url_for('products') }}"
+           class="px-4 py-2 rounded-lg {% if not current_category %}bg-primary text-white{% else %}bg-gray-200 text-gray-700 hover:bg-gray-300{% endif %} transition">
+            All
+        </a>
+        {% for cat, count in categories.items() %}
+        <a href="{{ url_for('products', category=cat.value) }}"
+           class="px-4 py-2 rounded-lg {% if current_category == cat.value %}bg-primary text-white{% else %}bg-gray-200 text-gray-700 hover:bg-gray-300{% endif %} transition">
+            {{ cat.value|title }} ({{ count }})
+        </a>
+        {% endfor %}
+    </div>
+
+    <!-- Products Grid -->
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+        {% for product in products %}
+        <div class="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition transform hover:-translate-y-1">
+            <div class="gradient-bg p-6 text-center">
+                <span class="text-5xl">{{ product.icon }}</span>
+            </div>
+            <div class="p-6">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs bg-primary text-white px-2 py-1 rounded">
+                        {{ product.category.value|title }}
+                    </span>
+                    {% if product.product_type.value == 'subscription' %}
+                    <span class="text-xs bg-green-100 text-green-700 px-2 py-1 rounded">
+                        Subscription
+                    </span>
+                    {% elif product.product_type.value == 'bundle' %}
+                    <span class="text-xs bg-purple-100 text-purple-700 px-2 py-1 rounded">
+                        Bundle
+                    </span>
+                    {% endif %}
+                </div>
+                <h3 class="text-xl font-bold mb-2">{{ product.name }}</h3>
+                <p class="text-gray-600 text-sm mb-4">{{ product.tagline }}</p>
+
+                <!-- Features preview -->
+                <ul class="text-sm text-gray-500 mb-4 space-y-1">
+                    {% for feature in product.features[:3] %}
+                    <li>✓ {{ feature }}</li>
+                    {% endfor %}
+                    {% if product.features|length > 3 %}
+                    <li class="text-primary">+ {{ product.features|length - 3 }} more features</li>
+                    {% endif %}
+                </ul>
+
+                <div class="flex items-center justify-between">
+                    <span class="text-2xl font-bold text-primary">
+                        ${{ product.pricing[0].price }}
+                        {% if product.pricing[0].interval %}
+                        <span class="text-sm text-gray-500">/{{ product.pricing[0].interval }}</span>
+                        {% endif %}
+                    </span>
+                    <a href="{{ url_for('product_detail', product_id=product.id) }}"
+                       class="bg-secondary text-white px-4 py-2 rounded-lg hover:bg-opacity-80 transition">
+                        View Details →
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-span-full text-center py-12 text-gray-500">
+            No products found in this category.
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

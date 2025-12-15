@@ -1,0 +1,30 @@
+# Core data processing
+pandas>=2.0.0
+numpy>=1.24.0
+
+# Excel handling
+openpyxl>=3.1.0
+xlrd>=2.0.0
+
+# Google Sheets
+gspread>=5.10.0
+google-auth>=2.22.0
+google-auth-oauthlib>=1.0.0
+
+# CLI interface
+rich>=13.5.0
+click>=8.1.0
+
+# Data detection and encoding
+chardet>=5.2.0
+
+# Testing
+pytest>=7.4.0
+pytest-cov>=4.1.0
+
+# Type checking
+mypy>=1.5.0
+
+# Configuration
+pyyaml>=6.0.0
+python-dotenv>=1.0.0

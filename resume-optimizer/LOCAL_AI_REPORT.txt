@@ -1,0 +1,18 @@
+LOCAL AI RESUME OPTIMIZATION REPORT
+
+Resume: Test_Resume.docx
+Match Score: 40%
+
+Summary:
+John Doe is an experienced software engineer with strong technical skills but lacks the direct product management experience required for the Senior Product Manager role. Additional focus on incorporating key skills such as product strategy, data analysis, and AI-driven solutions would enhance his resume's alignment with the job description.
+
+Missing Keywords (Add These!):
+Product Management, SaaS experience, User research, AI/ML products, Mentorship, Data analysis, SQL, Agile methodologies, Figma, Jira
+
+Suggested Bullet Points:
+Led the ideation, development, and launch of a suite of AI-driven productivity tools for InnovateTech Solutions, increasing user engagement by 30% within six months.
+Collaborated with engineering and design teams in Agile sprints to deliver high-impact features on time, reducing project timelines by 25% through effective communication and planning.
+Mentored junior product managers and facilitated cross-functional workshops to foster a culture of continuous improvement and innovation.
+Conducted user research and analyzed metrics using Amplitude and Mixpanel to prioritize feature development based on customer feedback and market trends.
+
+Optimized Resume Saved: LOCAL_AI_OPTIMIZED_RESUME.docx

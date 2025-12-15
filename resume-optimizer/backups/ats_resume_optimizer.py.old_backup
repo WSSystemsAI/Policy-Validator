@@ -1,0 +1,115 @@
+﻿# ats_resume_optimizer.py — AI-POWERED RESUME OPTIMIZER (Fiverr Gold!)
+
+import os
+from tkinter import Tk, filedialog, simpledialog, messagebox
+from collections import Counter
+import re
+import docx
+from PyPDF2 import PdfReader
+import textwrap
+
+Tk().withdraw()
+
+print("=" * 70)
+print("     AI-POWERED ATS RESUME OPTIMIZER")
+print("     Beat Applicant Tracking Systems — Get More Interviews!")
+print("     By Kade Meyer — Python Automation Pro")
+print("=" * 70)
+
+# Step 1: Get job description
+job_desc = simpledialog.askstring("Job Description", 
+    "Paste the full job description here:\n(You can copy-paste from the job posting)", 
+    width=80, height=20)
+
+if not job_desc or len(job_desc.strip()) < 50:
+    messagebox.showerror("Error", "Job description too short or empty!")
+    exit()
+
+print("\nJob description received.")
+
+# Step 2: Select resume file
+resume_path = filedialog.askopenfilename(
+    title="Select Your Resume (PDF or Word)",
+    filetypes=[("PDF & Word", "*.pdf *.docx"), ("PDF", "*.pdf"), ("Word", "*.docx")]
+)
+
+if not resume_path:
+    messagebox.showwarning("Cancelled", "No resume selected. Goodbye!")
+    exit()
+
+# Extract text from resume
+def extract_text(path):
+    if path.lower().endswith('.pdf'):
+        with open(path, 'rb') as f:
+            reader = PdfReader(f)
+            text = ""
+            for page in reader.pages:
+                text += page.extract_text()
+            return text
+    elif path.lower().endswith('.docx'):
+        doc = docx.Document(path)
+        return " ".join([para.text for para in doc.paragraphs])
+    return ""
+
+resume_text = extract_text(resume_path)
+
+if len(resume_text) < 100:
+    messagebox.showerror("Error", "Could not read resume properly. Try PDF or Word.")
+    exit()
+
+print(f"Resume loaded: {os.path.basename(resume_path)}")
+
+# Simple keyword extraction (skills, tools, qualifications)
+def get_keywords(text):
+    # Common stop words to ignore
+    stop_words = {'the', 'a', 'an', 'and', 'or', 'to', 'of', 'in', 'for', 'with', 'on', 'at', 'by', 'from', 'as', 'is', 'are', 'was', 'were', 'be', 'been', 'have', 'has', 'had', 'do', 'does', 'did', 'will', 'would', 'could', 'should', 'may', 'might', 'must', 'can', 'i', 'you', 'he', 'she', 'it', 'we', 'they', 'this', 'that', 'these', 'those'}
+    words = re.findall(r'\b[a-zA-Z]{4,15}\b', text.lower())
+    words = [w for w in words if w not in stop_words]
+    return [w[0] for w in Counter(words).most_common(30)]  # Top 30 keywords
+
+job_keywords = get_keywords(job_desc)
+resume_keywords = get_keywords(resume_text)
+
+missing = [k for k in job_keywords if k not in resume_keywords]
+
+print(f"\nAnalysis Complete!")
+print(f"   Job keywords found: {len(job_keywords)}")
+print(f"   In your resume: {len(resume_keywords)}")
+print(f"   MISSING keywords: {len(missing)}")
+
+if missing:
+    print("\nMISSING KEYWORDS (Add these to your resume!):")
+    for kw in missing[:15]:
+        print(f"   • {kw.title()}")
+else:
+    print("\nPerfect! Your resume has all major keywords.")
+
+# Save report
+report = f"""
+ATS RESUME OPTIMIZATION REPORT
+File: {os.path.basename(resume_path)}
+
+MISSING KEYWORDS ({len(missing)}):
+{', '.join([k.title() for k in missing]) if missing else 'None — Excellent match!'}
+
+TOP JOB KEYWORDS:
+{', '.join([k.title() for k in job_keywords[:20]])}
+
+RECOMMENDATION:
+Add the missing keywords naturally into your experience, skills, or summary sections.
+
+You are now ATS-optimized!
+"""
+report_path = os.path.join(os.path.dirname(resume_path), "ATS_OPTIMIZATION_REPORT.txt")
+with open(report_path, "w", encoding="utf-8") as f:
+    f.write(report)
+
+messagebox.showinfo("Success!", 
+    f"Analysis Complete!\n\n"
+    f"Missing keywords: {len(missing)}\n"
+    f"Report saved next to your resume:\nATS_OPTIMIZATION_REPORT.txt\n\n"
+    f"Add the missing keywords → get more interviews!"
+)
+
+print(f"\nReport saved: ATS_OPTIMIZATION_REPORT.txt")
+input("\nPress Enter to close...")

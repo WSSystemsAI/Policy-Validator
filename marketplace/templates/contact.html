@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Contact - {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto px-4 py-12">
+    <h1 class="text-4xl font-bold text-center mb-8">Contact Us</h1>
+
+    <div class="bg-white rounded-xl shadow-lg p-8">
+        <p class="text-gray-600 mb-8 text-center">
+            Have a question or need help? Reach out and I'll get back to you within 24 hours.
+        </p>
+
+        <form action="#" method="POST" class="space-y-6">
+            <div>
+                <label class="block text-sm font-bold mb-2">Name</label>
+                <input type="text" name="name" required
+                       class="w-full px-4 py-3 border rounded-lg focus:border-primary focus:ring-1 focus:ring-primary">
+            </div>
+
+            <div>
+                <label class="block text-sm font-bold mb-2">Email</label>
+                <input type="email" name="email" required
+                       class="w-full px-4 py-3 border rounded-lg focus:border-primary focus:ring-1 focus:ring-primary">
+            </div>
+
+            <div>
+                <label class="block text-sm font-bold mb-2">Subject</label>
+                <select name="subject" class="w-full px-4 py-3 border rounded-lg focus:border-primary focus:ring-1 focus:ring-primary">
+                    <option>General Question</option>
+                    <option>Product Support</option>
+                    <option>Refund Request</option>
+                    <option>Partnership Inquiry</option>
+                    <option>Bug Report</option>
+                    <option>Feature Request</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-sm font-bold mb-2">Message</label>
+                <textarea name="message" rows="5" required
+                          class="w-full px-4 py-3 border rounded-lg focus:border-primary focus:ring-1 focus:ring-primary"></textarea>
+            </div>
+
+            <button type="submit"
+                    class="w-full bg-primary text-white py-3 rounded-lg font-bold hover:bg-opacity-90 transition">
+                Send Message
+            </button>
+        </form>
+
+        <div class="mt-8 pt-8 border-t text-center">
+            <p class="text-gray-600 mb-2">Or email directly:</p>
+            <a href="mailto:{{ contact_email }}" class="text-primary font-bold hover:underline">
+                {{ contact_email }}
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

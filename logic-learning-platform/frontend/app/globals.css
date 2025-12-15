@@ -1,0 +1,217 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 222.2 84% 4.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 84% 4.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 84% 4.9%;
+    --primary: 199 89% 48%;
+    --primary-foreground: 210 40% 98%;
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 222.2 47.4% 11.2%;
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+    --accent: 293 69% 49%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 199 89% 48%;
+    --radius: 0.75rem;
+  }
+
+  .dark {
+    --background: 222.2 84% 4.9%;
+    --foreground: 210 40% 98%;
+    --card: 222.2 84% 4.9%;
+    --card-foreground: 210 40% 98%;
+    --popover: 222.2 84% 4.9%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 199 89% 48%;
+    --primary-foreground: 222.2 47.4% 11.2%;
+    --secondary: 217.2 32.6% 17.5%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+    --accent: 293 69% 49%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 199 89% 48%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+}
+
+/* Logic symbols styling */
+.logic-symbol {
+  font-family: 'Cambria Math', 'STIXGeneral', serif;
+  font-size: 1.1em;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-gray-300 dark:bg-gray-700 rounded-full;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  @apply bg-gray-400 dark:bg-gray-600;
+}
+
+/* Proof line styling */
+.proof-line {
+  @apply flex items-center gap-4 py-2 px-4 font-mono text-sm;
+  @apply hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors;
+}
+
+.proof-line-number {
+  @apply w-8 text-gray-500 dark:text-gray-400 text-right;
+}
+
+.proof-line-formula {
+  @apply flex-1 font-logic text-lg;
+}
+
+.proof-line-justification {
+  @apply text-xs text-gray-500 dark:text-gray-400 min-w-[120px];
+}
+
+/* Subproof indentation */
+.subproof {
+  @apply border-l-2 border-primary-500 ml-4 pl-4;
+}
+
+/* Truth table styling */
+.truth-table {
+  @apply border-collapse w-full text-center;
+}
+
+.truth-table th,
+.truth-table td {
+  @apply border border-gray-200 dark:border-gray-700 px-4 py-2;
+}
+
+.truth-table th {
+  @apply bg-gray-50 dark:bg-gray-800 font-semibold;
+}
+
+.truth-table .true {
+  @apply text-success-500 font-bold;
+}
+
+.truth-table .false {
+  @apply text-error-500 font-bold;
+}
+
+/* Glassmorphism card */
+.glass-card {
+  @apply bg-white/70 dark:bg-gray-900/70 backdrop-blur-xl;
+  @apply border border-white/20 dark:border-gray-700/50;
+  @apply shadow-xl;
+}
+
+/* Gradient text */
+.gradient-text {
+  @apply bg-gradient-to-r from-primary-500 to-accent-500 bg-clip-text text-transparent;
+}
+
+/* Button hover glow effect */
+.btn-glow {
+  @apply relative overflow-hidden;
+}
+
+.btn-glow::before {
+  content: '';
+  @apply absolute inset-0 opacity-0 transition-opacity duration-300;
+  background: radial-gradient(circle at center, rgba(14, 165, 233, 0.3), transparent 70%);
+}
+
+.btn-glow:hover::before {
+  @apply opacity-100;
+}
+
+/* Logic keyboard button */
+.logic-key {
+  @apply flex items-center justify-center;
+  @apply w-12 h-12 rounded-lg font-logic text-xl;
+  @apply bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700;
+  @apply hover:bg-primary-50 dark:hover:bg-primary-900/30 hover:border-primary-500;
+  @apply active:scale-95 transition-all duration-150;
+  @apply shadow-sm hover:shadow-md;
+}
+
+.logic-key:active {
+  @apply bg-primary-100 dark:bg-primary-900/50;
+}
+
+/* Chat message styling */
+.chat-message {
+  @apply max-w-[80%] rounded-2xl px-4 py-3;
+}
+
+.chat-message.user {
+  @apply bg-primary-500 text-white ml-auto;
+}
+
+.chat-message.assistant {
+  @apply bg-gray-100 dark:bg-gray-800 text-foreground mr-auto;
+}
+
+/* Animated gradient background */
+.animated-gradient {
+  background: linear-gradient(-45deg, #0ea5e9, #d946ef, #0ea5e9, #d946ef);
+  background-size: 400% 400%;
+  animation: gradient 15s ease infinite;
+}
+
+@keyframes gradient {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+/* Code block styling */
+pre {
+  @apply bg-gray-900 text-gray-100 rounded-lg p-4 overflow-x-auto;
+}
+
+code {
+  @apply font-mono text-sm;
+}
+
+/* Focus ring */
+.focus-ring {
+  @apply focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2;
+  @apply dark:focus:ring-offset-gray-900;
+}

@@ -1,0 +1,23 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python test_optimizer.py:*)",
+      "Bash(python -u test_optimizer.py:*)",
+      "Bash(python:*)",
+      "Bash(powershell -Command:*)",
+      "Bash(mkdir:*)",
+      "Bash(pip install:*)",
+      "Bash(git init:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(dir \"C:\\Users\\Kade Meyer\\PythonProjects\" /A)",
+      "Bash(while read f)",
+      "Bash(do original=\"$f/ (1)/\")",
+      "Bash(if [ -f \"$original\" ])",
+      "Bash(then rm -f \"$f\")",
+      "Bash(echo:*)",
+      "Bash(fi)",
+      "Bash(done)"
+    ]
+  }
+}

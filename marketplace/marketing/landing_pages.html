@@ -1,0 +1,425 @@
+<!-- Landing Page Templates for AutomateHub Products -->
+<!-- Copy and customize these for individual product landing pages -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>[Product Name] - AutomateHub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .gradient-hero { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%); }
+        .gradient-cta { background: linear-gradient(135deg, #e94560 0%, #ff6b6b 100%); }
+    </style>
+</head>
+<body class="bg-gray-50">
+
+<!-- HERO SECTION -->
+<section class="gradient-hero text-white py-20">
+    <div class="max-w-6xl mx-auto px-4">
+        <div class="grid md:grid-cols-2 gap-12 items-center">
+            <div>
+                <span class="bg-white bg-opacity-20 px-4 py-1 rounded-full text-sm mb-4 inline-block">
+                    Education Tool
+                </span>
+                <h1 class="text-4xl md:text-5xl font-bold mb-6">
+                    Master Regular Expressions<br>
+                    <span class="text-pink-400">Through Practice</span>
+                </h1>
+                <p class="text-xl text-gray-300 mb-8">
+                    200+ interactive challenges. Real-time matching. Visual pattern breakdowns.
+                    Stop Googling regex - master it once and for all.
+                </p>
+                <div class="flex gap-4 mb-8">
+                    <a href="#pricing" class="gradient-cta px-8 py-4 rounded-lg font-bold hover:opacity-90 transition">
+                        Get Started - $29
+                    </a>
+                    <a href="#demo" class="border border-white px-8 py-4 rounded-lg font-bold hover:bg-white hover:text-gray-900 transition">
+                        Try Demo
+                    </a>
+                </div>
+                <div class="flex items-center gap-6 text-sm text-gray-400">
+                    <span>✓ Lifetime access</span>
+                    <span>✓ All future updates</span>
+                    <span>✓ 30-day refund</span>
+                </div>
+            </div>
+            <div class="relative">
+                <!-- Product screenshot/mockup here -->
+                <div class="bg-gray-800 rounded-xl p-4 shadow-2xl">
+                    <div class="bg-gray-900 rounded-lg p-6">
+                        <div class="font-mono text-green-400 mb-4">
+                            Pattern: <span class="text-white">/\b[A-Z][a-z]+\b/g</span>
+                        </div>
+                        <div class="text-gray-300">
+                            Test string: "Hello World from JavaScript"
+                        </div>
+                        <div class="mt-4 text-pink-400">
+                            Matches: <span class="bg-pink-400 bg-opacity-20 px-2 rounded">Hello</span>
+                            <span class="bg-pink-400 bg-opacity-20 px-2 rounded">World</span>
+                            <span class="bg-pink-400 bg-opacity-20 px-2 rounded">JavaScript</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- SOCIAL PROOF BAR -->
+<section class="bg-white py-6 border-b">
+    <div class="max-w-6xl mx-auto px-4">
+        <div class="flex flex-wrap justify-center items-center gap-8 text-gray-500">
+            <span class="font-medium">Trusted by developers at:</span>
+            <span class="text-xl font-bold text-gray-400">Google</span>
+            <span class="text-xl font-bold text-gray-400">Microsoft</span>
+            <span class="text-xl font-bold text-gray-400">Amazon</span>
+            <span class="text-xl font-bold text-gray-400">Meta</span>
+            <span class="text-xl font-bold text-gray-400">Stripe</span>
+        </div>
+    </div>
+</section>
+
+<!-- PROBLEM SECTION -->
+<section class="py-20">
+    <div class="max-w-4xl mx-auto px-4 text-center">
+        <h2 class="text-3xl font-bold text-gray-800 mb-6">
+            Sound familiar?
+        </h2>
+        <div class="grid md:grid-cols-3 gap-8 text-left">
+            <div class="bg-white p-6 rounded-xl shadow-lg border-l-4 border-red-400">
+                <p class="text-gray-600 italic">
+                    "I Google the same regex patterns every single time. Nothing ever sticks."
+                </p>
+            </div>
+            <div class="bg-white p-6 rounded-xl shadow-lg border-l-4 border-red-400">
+                <p class="text-gray-600 italic">
+                    "I copy regex from Stack Overflow and pray it works. I have no idea why it does."
+                </p>
+            </div>
+            <div class="bg-white p-6 rounded-xl shadow-lg border-l-4 border-red-400">
+                <p class="text-gray-600 italic">
+                    "Lookahead? Lookbehind? Capturing groups? I just avoid them entirely."
+                </p>
+            </div>
+        </div>
+        <p class="mt-8 text-xl text-gray-600">
+            You're not alone. Regex is confusing because you're <strong>reading</strong> about it instead of <strong>practicing</strong> it.
+        </p>
+    </div>
+</section>
+
+<!-- SOLUTION SECTION -->
+<section class="bg-gray-100 py-20">
+    <div class="max-w-6xl mx-auto px-4">
+        <div class="text-center mb-12">
+            <h2 class="text-3xl font-bold text-gray-800 mb-4">
+                Learn by Doing, Not Reading
+            </h2>
+            <p class="text-xl text-gray-600">
+                200+ interactive challenges that build real regex muscle memory
+            </p>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-8">
+            <div class="bg-white p-8 rounded-xl shadow-lg">
+                <div class="text-4xl mb-4">🎯</div>
+                <h3 class="text-xl font-bold text-gray-800 mb-2">Progressive Challenges</h3>
+                <p class="text-gray-600">
+                    Start with basics, advance to complex patterns. Each challenge builds on the last.
+                </p>
+            </div>
+            <div class="bg-white p-8 rounded-xl shadow-lg">
+                <div class="text-4xl mb-4">⚡</div>
+                <h3 class="text-xl font-bold text-gray-800 mb-2">Real-Time Feedback</h3>
+                <p class="text-gray-600">
+                    See matches highlight as you type. Instant validation. No guessing.
+                </p>
+            </div>
+            <div class="bg-white p-8 rounded-xl shadow-lg">
+                <div class="text-4xl mb-4">🔍</div>
+                <h3 class="text-xl font-bold text-gray-800 mb-2">Visual Breakdowns</h3>
+                <p class="text-gray-600">
+                    Hover over any part of your regex to see exactly what it does.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FEATURES SECTION -->
+<section class="py-20">
+    <div class="max-w-6xl mx-auto px-4">
+        <div class="grid md:grid-cols-2 gap-16 items-center">
+            <div>
+                <h2 class="text-3xl font-bold text-gray-800 mb-6">
+                    Everything You Need to Master Regex
+                </h2>
+                <ul class="space-y-4">
+                    <li class="flex items-start gap-3">
+                        <span class="text-green-500 text-xl">✓</span>
+                        <div>
+                            <strong class="text-gray-800">200+ Challenges</strong>
+                            <p class="text-gray-600">Beginner to expert, organized by topic</p>
+                        </div>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <span class="text-green-500 text-xl">✓</span>
+                        <div>
+                            <strong class="text-gray-800">Pattern Library</strong>
+                            <p class="text-gray-600">Common patterns for emails, URLs, dates, etc.</p>
+                        </div>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <span class="text-green-500 text-xl">✓</span>
+                        <div>
+                            <strong class="text-gray-800">Cheat Sheet</strong>
+                            <p class="text-gray-600">Printable reference card included</p>
+                        </div>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <span class="text-green-500 text-xl">✓</span>
+                        <div>
+                            <strong class="text-gray-800">Progress Tracking</strong>
+                            <p class="text-gray-600">See your improvement over time</p>
+                        </div>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <span class="text-green-500 text-xl">✓</span>
+                        <div>
+                            <strong class="text-gray-800">Custom Practice</strong>
+                            <p class="text-gray-600">Test patterns against your own strings</p>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+            <div class="bg-gray-100 rounded-xl p-8">
+                <!-- Screenshot or feature image -->
+                <div class="bg-white rounded-lg shadow-lg p-6">
+                    <div class="text-sm text-gray-500 mb-2">Challenge #47: Email Validation</div>
+                    <div class="font-mono text-sm bg-gray-100 p-4 rounded mb-4">
+                        Extract valid email addresses from this text...
+                    </div>
+                    <div class="flex gap-2">
+                        <span class="bg-green-100 text-green-700 px-2 py-1 rounded text-sm">Hint</span>
+                        <span class="bg-blue-100 text-blue-700 px-2 py-1 rounded text-sm">Solution</span>
+                        <span class="bg-purple-100 text-purple-700 px-2 py-1 rounded text-sm">Next →</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="bg-gray-900 text-white py-20">
+    <div class="max-w-6xl mx-auto px-4">
+        <h2 class="text-3xl font-bold text-center mb-12">What Developers Say</h2>
+        <div class="grid md:grid-cols-3 gap-8">
+            <div class="bg-gray-800 p-6 rounded-xl">
+                <div class="flex items-center gap-1 text-yellow-400 mb-4">★★★★★</div>
+                <p class="text-gray-300 mb-4">
+                    "I've been coding for 10 years and finally understand lookahead assertions.
+                    The visual breakdown is incredible."
+                </p>
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-gray-600 rounded-full"></div>
+                    <div>
+                        <div class="font-medium">Sarah K.</div>
+                        <div class="text-gray-500 text-sm">Senior Developer @ Shopify</div>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-gray-800 p-6 rounded-xl">
+                <div class="flex items-center gap-1 text-yellow-400 mb-4">★★★★★</div>
+                <p class="text-gray-300 mb-4">
+                    "Used this to prep for interviews. The progressive difficulty is perfect -
+                    I went from basics to advanced in two weeks."
+                </p>
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-gray-600 rounded-full"></div>
+                    <div>
+                        <div class="font-medium">Mike T.</div>
+                        <div class="text-gray-500 text-sm">Software Engineer @ Google</div>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-gray-800 p-6 rounded-xl">
+                <div class="flex items-center gap-1 text-yellow-400 mb-4">★★★★★</div>
+                <p class="text-gray-300 mb-4">
+                    "I teach a data analysis course and recommend this to all my students.
+                    Nothing else comes close for learning regex."
+                </p>
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-gray-600 rounded-full"></div>
+                    <div>
+                        <div class="font-medium">Dr. James L.</div>
+                        <div class="text-gray-500 text-sm">Professor @ MIT</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- PRICING SECTION -->
+<section id="pricing" class="py-20">
+    <div class="max-w-4xl mx-auto px-4">
+        <h2 class="text-3xl font-bold text-center text-gray-800 mb-4">Simple Pricing</h2>
+        <p class="text-center text-gray-600 mb-12">One payment. Lifetime access. All future updates.</p>
+
+        <div class="grid md:grid-cols-2 gap-8">
+            <!-- Individual -->
+            <div class="bg-white rounded-xl shadow-lg p-8 border-2 border-gray-200">
+                <h3 class="text-xl font-bold text-gray-800 mb-2">Standard</h3>
+                <p class="text-gray-600 mb-4">For individual learners</p>
+                <div class="mb-6">
+                    <span class="text-4xl font-bold text-gray-800">$29</span>
+                    <span class="text-gray-500">one-time</span>
+                </div>
+                <ul class="space-y-3 mb-8">
+                    <li class="flex items-center gap-2 text-gray-600">
+                        <span class="text-green-500">✓</span> All 200+ challenges
+                    </li>
+                    <li class="flex items-center gap-2 text-gray-600">
+                        <span class="text-green-500">✓</span> Pattern library & cheat sheet
+                    </li>
+                    <li class="flex items-center gap-2 text-gray-600">
+                        <span class="text-green-500">✓</span> Progress tracking
+                    </li>
+                    <li class="flex items-center gap-2 text-gray-600">
+                        <span class="text-green-500">✓</span> Lifetime updates
+                    </li>
+                </ul>
+                <a href="#" class="block text-center bg-gray-800 text-white py-3 rounded-lg font-bold hover:bg-gray-700 transition">
+                    Get Started
+                </a>
+            </div>
+
+            <!-- Team -->
+            <div class="bg-white rounded-xl shadow-lg p-8 border-2 border-pink-400 relative">
+                <span class="absolute top-0 right-4 -translate-y-1/2 bg-pink-400 text-white px-3 py-1 rounded-full text-sm font-medium">
+                    Best Value
+                </span>
+                <h3 class="text-xl font-bold text-gray-800 mb-2">Team</h3>
+                <p class="text-gray-600 mb-4">For teams & organizations</p>
+                <div class="mb-6">
+                    <span class="text-4xl font-bold text-gray-800">$99</span>
+                    <span class="text-gray-500">for 5 users</span>
+                </div>
+                <ul class="space-y-3 mb-8">
+                    <li class="flex items-center gap-2 text-gray-600">
+                        <span class="text-green-500">✓</span> Everything in Standard
+                    </li>
+                    <li class="flex items-center gap-2 text-gray-600">
+                        <span class="text-green-500">✓</span> 5 user licenses
+                    </li>
+                    <li class="flex items-center gap-2 text-gray-600">
+                        <span class="text-green-500">✓</span> Team progress dashboard
+                    </li>
+                    <li class="flex items-center gap-2 text-gray-600">
+                        <span class="text-green-500">✓</span> Priority support
+                    </li>
+                </ul>
+                <a href="#" class="block text-center gradient-cta text-white py-3 rounded-lg font-bold hover:opacity-90 transition">
+                    Get Team Access
+                </a>
+            </div>
+        </div>
+
+        <p class="text-center text-gray-500 mt-8">
+            Need more seats? <a href="/volume-pricing" class="text-pink-500 hover:underline">View volume pricing</a> (up to 50% off)
+        </p>
+    </div>
+</section>
+
+<!-- FAQ SECTION -->
+<section class="bg-gray-100 py-20">
+    <div class="max-w-3xl mx-auto px-4">
+        <h2 class="text-3xl font-bold text-center text-gray-800 mb-12">Frequently Asked Questions</h2>
+
+        <div class="space-y-6">
+            <details class="bg-white rounded-lg shadow p-6 cursor-pointer">
+                <summary class="font-bold text-gray-800">Do I need any prior regex knowledge?</summary>
+                <p class="mt-4 text-gray-600">
+                    Nope! The challenges start from the absolute basics and gradually increase in difficulty.
+                    You'll learn everything you need as you go.
+                </p>
+            </details>
+
+            <details class="bg-white rounded-lg shadow p-6 cursor-pointer">
+                <summary class="font-bold text-gray-800">Is this for a specific programming language?</summary>
+                <p class="mt-4 text-gray-600">
+                    Regex syntax is mostly universal across languages. What you learn here applies to Python,
+                    JavaScript, Java, C#, Ruby, PHP, Go, and more. We note language-specific quirks when relevant.
+                </p>
+            </details>
+
+            <details class="bg-white rounded-lg shadow p-6 cursor-pointer">
+                <summary class="font-bold text-gray-800">What if I get stuck on a challenge?</summary>
+                <p class="mt-4 text-gray-600">
+                    Every challenge has hints you can reveal one at a time, plus a full solution with explanation.
+                    Our goal is to teach, not frustrate.
+                </p>
+            </details>
+
+            <details class="bg-white rounded-lg shadow p-6 cursor-pointer">
+                <summary class="font-bold text-gray-800">Is there a refund policy?</summary>
+                <p class="mt-4 text-gray-600">
+                    Yes! 30-day money-back guarantee, no questions asked. If it's not for you, just email us.
+                </p>
+            </details>
+
+            <details class="bg-white rounded-lg shadow p-6 cursor-pointer">
+                <summary class="font-bold text-gray-800">Do I get access to future updates?</summary>
+                <p class="mt-4 text-gray-600">
+                    Absolutely. Your purchase includes lifetime access and all future challenges, features,
+                    and improvements we add.
+                </p>
+            </details>
+        </div>
+    </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="gradient-hero text-white py-20">
+    <div class="max-w-3xl mx-auto px-4 text-center">
+        <h2 class="text-3xl md:text-4xl font-bold mb-6">
+            Stop Googling Regex.<br>Start Mastering It.
+        </h2>
+        <p class="text-xl text-gray-300 mb-8">
+            Join 5,000+ developers who've transformed their regex skills.
+        </p>
+        <a href="#pricing" class="inline-block gradient-cta px-10 py-4 rounded-lg font-bold text-lg hover:opacity-90 transition">
+            Get Lifetime Access - $29
+        </a>
+        <p class="mt-4 text-gray-400 text-sm">
+            30-day money-back guarantee
+        </p>
+    </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="bg-gray-900 text-gray-400 py-12">
+    <div class="max-w-6xl mx-auto px-4">
+        <div class="flex flex-wrap justify-between items-center">
+            <div>
+                <span class="text-white font-bold">AutomateHub</span>
+                <span class="mx-2">|</span>
+                <span>Python Automation Tools</span>
+            </div>
+            <div class="flex gap-6">
+                <a href="#" class="hover:text-white">Terms</a>
+                <a href="#" class="hover:text-white">Privacy</a>
+                <a href="#" class="hover:text-white">Contact</a>
+            </div>
+        </div>
+        <p class="text-center mt-8 text-sm">
+            © 2025 AutomateHub. All rights reserved.
+        </p>
+    </div>
+</footer>
+
+</body>
+</html>

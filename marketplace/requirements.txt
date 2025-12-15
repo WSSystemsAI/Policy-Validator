@@ -1,0 +1,21 @@
+# Marketplace Requirements
+# Install with: pip install -r requirements.txt
+
+# Web Framework
+flask>=2.3.0
+gunicorn>=21.0.0        # Production server
+
+# Payments
+stripe>=7.0.0
+
+# Security
+python-dotenv>=1.0.0    # Environment variables
+
+# Database (optional - for production)
+# flask-sqlalchemy>=3.0.0
+# psycopg2-binary>=2.9.0  # PostgreSQL
+
+# Optional enhancements
+# flask-login>=0.6.0      # User authentication
+# flask-mail>=0.9.1       # Email sending
+# redis>=4.0.0            # Rate limiting storage

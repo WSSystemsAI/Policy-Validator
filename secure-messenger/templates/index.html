@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Messenger - AI-Powered Encryption</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Secure Messenger</h1>
+            <p class="subtitle">AI-Powered Email & Social Media Encryption</p>
+        </header>
+
+        <nav class="tabs">
+            <button class="tab active" data-tab="compose">Compose & Encrypt</button>
+            <button class="tab" data-tab="decrypt">Decrypt Message</button>
+            <button class="tab" data-tab="keys">Key Management</button>
+        </nav>
+
+        <!-- Compose & Encrypt Tab -->
+        <section id="compose" class="tab-content active">
+            <div class="panel">
+                <h2>Compose Secure Message</h2>
+
+                <div class="form-group">
+                    <label for="message-input">Your Message</label>
+                    <textarea id="message-input" placeholder="Type your message here. The AI will automatically detect sensitive information..."></textarea>
+                </div>
+
+                <div class="action-bar">
+                    <button id="analyze-btn" class="btn btn-secondary">Analyze for PII</button>
+                    <button id="redact-btn" class="btn btn-warning">Auto-Redact</button>
+                </div>
+
+                <!-- Risk Analysis Panel -->
+                <div id="risk-panel" class="risk-panel hidden">
+                    <div class="risk-header">
+                        <span class="risk-badge" id="risk-badge">LOW</span>
+                        <span class="risk-title">Security Analysis</span>
+                    </div>
+                    <div id="risk-details"></div>
+                    <div id="pii-matches"></div>
+                    <div id="recommendations"></div>
+                </div>
+
+                <div class="divider"></div>
+
+                <h3>Encryption Settings</h3>
+
+                <div class="form-group">
+                    <label for="recipient-key">Recipient's Public Key</label>
+                    <textarea id="recipient-key" placeholder="Paste the recipient's public key here..."></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="auto-redact-check"> Auto-redact PII before encryption
+                        </label>
+                    </div>
+                </div>
+
+                <button id="encrypt-btn" class="btn btn-primary btn-large">Encrypt Message</button>
+
+                <div id="encrypted-output" class="output-panel hidden">
+                    <h3>Encrypted Message</h3>
+                    <p class="hint">Copy this encrypted text and send it via email or social media</p>
+                    <textarea id="encrypted-message" readonly></textarea>
+                    <button id="copy-encrypted" class="btn btn-secondary">Copy to Clipboard</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Decrypt Tab -->
+        <section id="decrypt" class="tab-content">
+            <div class="panel">
+                <h2>Decrypt Message</h2>
+
+                <div class="form-group">
+                    <label for="encrypted-input">Encrypted Message</label>
+                    <textarea id="encrypted-input" placeholder="Paste the encrypted message here..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="private-key-input">Your Private Key</label>
+                    <textarea id="private-key-input" placeholder="Paste your private key here..."></textarea>
+                </div>
+
+                <button id="decrypt-btn" class="btn btn-primary btn-large">Decrypt Message</button>
+
+                <div id="decrypted-output" class="output-panel hidden">
+                    <h3>Decrypted Message</h3>
+                    <textarea id="decrypted-message" readonly></textarea>
+                </div>
+            </div>
+        </section>
+
+        <!-- Key Management Tab -->
+        <section id="keys" class="tab-content">
+            <div class="panel">
+                <h2>Key Management</h2>
+                <p class="description">Generate a new RSA keypair for secure communication. Share your public key with others so they can send you encrypted messages. Keep your private key secret!</p>
+
+                <div class="form-group">
+                    <label for="key-size">Key Size (Security Level)</label>
+                    <select id="key-size">
+                        <option value="2048">2048-bit (Standard)</option>
+                        <option value="3072">3072-bit (Strong)</option>
+                        <option value="4096" selected>4096-bit (Maximum Security)</option>
+                    </select>
+                </div>
+
+                <div id="key-strength-info" class="info-box">
+                    <strong>4096-bit:</strong> Maximum security level with ~140 bits of security. Recommended for highly sensitive communications.
+                </div>
+
+                <button id="generate-keys-btn" class="btn btn-primary btn-large">Generate New Keypair</button>
+
+                <div id="keys-output" class="hidden">
+                    <div class="key-container">
+                        <div class="key-section">
+                            <h3>Your Public Key <span class="badge badge-safe">Share This</span></h3>
+                            <p class="hint">Share this key with anyone who wants to send you encrypted messages</p>
+                            <textarea id="public-key-output" readonly></textarea>
+                            <button class="btn btn-secondary copy-btn" data-target="public-key-output">Copy Public Key</button>
+                        </div>
+
+                        <div class="key-section">
+                            <h3>Your Private Key <span class="badge badge-danger">Keep Secret!</span></h3>
+                            <p class="hint warning">NEVER share this key! Store it securely. You need it to decrypt messages.</p>
+                            <textarea id="private-key-output" readonly></textarea>
+                            <button class="btn btn-secondary copy-btn" data-target="private-key-output">Copy Private Key</button>
+                            <button id="download-keys-btn" class="btn btn-secondary">Download Keys</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            <p>Secure Messenger uses RSA-4096 + AES-256-GCM hybrid encryption</p>
+            <p class="warning-text">All encryption happens locally in your browser. No data is stored on servers.</p>
+        </footer>
+    </div>
+
+    <div id="notification" class="notification hidden"></div>
+
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

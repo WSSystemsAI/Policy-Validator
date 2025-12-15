@@ -1,0 +1,141 @@
+# =============================================================================
+# AutomateHub .gitignore
+# =============================================================================
+
+# Windows reserved names
+nul
+NUL
+con
+CON
+aux
+AUX
+prn
+PRN
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments
+venv/
+ENV/
+env/
+.venv/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.project
+.pydevproject
+.settings/
+
+# OS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# Environment variables (NEVER COMMIT)
+.env
+.env.local
+.env.production
+*.env
+secrets.json
+credentials.json
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Data directories (may contain customer data)
+data/
+*.db
+*.sqlite
+*.sqlite3
+
+# Node.js (for frontend projects)
+node_modules/
+.npm
+.node_repl_history
+
+# Test coverage
+htmlcov/
+.tox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+.hypothesis/
+.pytest_cache/
+
+# Jupyter Notebooks
+.ipynb_checkpoints
+
+# Distribution / packaging
+*.manifest
+*.spec
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+*.temp
+*.bak
+
+# Stripe webhook secrets
+stripe_webhook_secret.txt
+
+# API keys
+api_keys.txt
+*_api_key*
+
+# Backup files
+*.backup
+*_backup/
+
+# Generated files (can be regenerated)
+generated_ideas.json
+product_ideas_batch.json
+
+# Large binary files
+*.pdf
+*.zip
+*.tar.gz
+*.rar
+
+# Keep these (remove from ignore if needed)
+!requirements.txt
+!package.json
+!package-lock.json

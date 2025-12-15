@@ -1,0 +1,61 @@
+# Spreadsheet Manager Configuration
+# Copy this file to config.local.yaml and modify as needed
+
+# General settings
+general:
+  log_level: INFO  # DEBUG, INFO, WARNING, ERROR
+  log_file: null  # Path to log file (null for console only)
+  max_undo_history: 50
+
+# CSV handling defaults
+csv:
+  default_encoding: utf-8
+  default_delimiter: ","
+  large_file_threshold_mb: 100
+  chunk_size: 100000
+  auto_detect_encoding: true
+  auto_detect_delimiter: true
+
+# Excel handling defaults
+excel:
+  preserve_formatting: true
+  auto_column_width: true
+  max_column_width: 50
+
+# Google Sheets settings
+google_sheets:
+  # Path to service account credentials JSON
+  credentials_path: null
+  # Path to OAuth token file
+  token_path: token.json
+  # API scopes
+  scopes:
+    - https://www.googleapis.com/auth/spreadsheets
+    - https://www.googleapis.com/auth/drive.file
+
+# Export settings
+export:
+  csv:
+    encoding: utf-8
+    delimiter: ","
+    include_index: false
+  excel:
+    include_index: false
+  json:
+    orient: records
+    indent: 2
+  sql:
+    dialect: sqlite
+    include_create: true
+    include_insert: true
+
+# Validation defaults
+validation:
+  # Default validation level for rules
+  default_level: error  # error, warning, info
+
+# Display settings
+display:
+  preview_rows: 10
+  max_column_display_width: 50
+  table_style: rounded  # rounded, simple, minimal

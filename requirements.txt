@@ -1,0 +1,18 @@
+# AutomateHub - Python Dependencies
+# Install with: pip install -r requirements.txt
+
+# Web Framework
+flask>=3.0.0
+
+# Payments
+stripe>=8.0.0
+
+# HTTP Requests
+requests>=2.31.0
+
+# For future features
+python-dotenv>=1.0.0
+
+# Development
+pytest>=7.4.0
+black>=23.0.0
