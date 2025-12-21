@@ -2,12 +2,11 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..database import get_db
-from ..schemas.proof import ProofCheckRequest, ProofCheckResponse, ProofAttemptCreate
-from ..services.proof_checker import ProofChecker
-from ..services.parser.tfl_parser import TFLParser
-from ..services.parser.fol_parser import FOLParser
+from ..models import ProofAttempt, User
 from ..routers.auth import get_current_user
-from ..models import User, ProofAttempt
+from ..schemas.proof import ProofAttemptCreate, ProofCheckRequest, ProofCheckResponse, ProofSolveRequest
+from ..services.parser_service import get_parser
+from ..services.proof_checker import ProofChecker
 
 router = APIRouter()
 proof_checker = ProofChecker()
@@ -20,13 +19,8 @@ async def check_proof(request: ProofCheckRequest):
     Supports TFL and FOL proofs.
     """
     try:
-        # Select parser based on logic type
-        if request.logic_type == "TFL":
-            parser = TFLParser()
-        elif request.logic_type == "FOL":
-            parser = FOLParser()
-        else:
-            raise HTTPException(status_code=400, detail=f"Unsupported logic type: {request.logic_type}")
+        # Use centralized parser
+        parser = get_parser(request.logic_type)
 
         # Parse premises
         parsed_premises = [parser.parse(p) for p in request.premises]
@@ -39,9 +33,29 @@ async def check_proof(request: ProofCheckRequest):
             premises=parsed_premises,
             conclusion=parsed_conclusion,
             proof_steps=request.proof_steps,
-            logic_type=request.logic_type
+            logic_type=request.logic_type,
         )
 
+        return result
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@router.post("/solve")
+async def solve_proof(request: ProofSolveRequest):
+    """
+    Automatically solve a proof.
+    Returns step-by-step solution with justifications.
+    Supports TFL and FOL proofs.
+    """
+    try:
+        result = proof_checker.solve_proof(
+            premises=request.premises,
+            conclusion=request.conclusion,
+            logic_type=request.logic_type,
+        )
         return result
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
@@ -53,15 +67,12 @@ async def parse_formula(formula: str, logic_type: str = "TFL"):
     Parse a logical formula and return its AST.
     """
     try:
-        if logic_type == "TFL":
-            parser = TFLParser()
-        elif logic_type == "FOL":
-            parser = FOLParser()
-        else:
-            raise HTTPException(status_code=400, detail=f"Unsupported logic type: {logic_type}")
-
+        # Use centralized parser
+        parser = get_parser(logic_type)
         ast = parser.parse(formula)
         return {"success": True, "ast": ast.to_dict()}
+    except ValueError as e:
+        return {"success": False, "error": str(e)}
     except Exception as e:
         return {"success": False, "error": str(e)}
 
@@ -73,7 +84,7 @@ async def validate_step(
     justification: str,
     dependencies: list[int],
     previous_steps: list[dict],
-    logic_type: str = "TFL"
+    logic_type: str = "TFL",
 ):
     """
     Validate a single proof step.
@@ -85,7 +96,7 @@ async def validate_step(
             justification=justification,
             dependencies=dependencies,
             previous_steps=previous_steps,
-            logic_type=logic_type
+            logic_type=logic_type,
         )
         return result
     except Exception as e:
@@ -98,7 +109,8 @@ async def generate_truth_table(formula: str):
     Generate a truth table for a TFL formula.
     """
     try:
-        parser = TFLParser()
+        # Use centralized TFL parser
+        parser = get_parser("TFL")
         ast = parser.parse(formula)
         table = proof_checker.generate_truth_table(ast)
         return {"formula": formula, "truth_table": table}
@@ -110,7 +122,7 @@ async def generate_truth_table(formula: str):
 async def save_proof_attempt(
     attempt: ProofAttemptCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
     """
     Save a user's proof attempt.
@@ -120,7 +132,7 @@ async def save_proof_attempt(
         problem_id=attempt.problem_id,
         proof_text=attempt.proof_text,
         is_valid=attempt.is_valid,
-        feedback=attempt.feedback
+        feedback=attempt.feedback,
     )
     db.add(proof_attempt)
     await db.commit()

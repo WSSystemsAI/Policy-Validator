@@ -16,14 +16,20 @@ FOL Decomposition Rules:
 """
 
 from dataclasses import dataclass, field
-from typing import Optional, Union
 from enum import Enum
+from typing import Optional
 
-from .parser.tfl_parser import TFLParser, ASTNode, Atom, TruthValue, Negation, BinaryOp
 from .parser.fol_parser import (
-    FOLParser, Variable, Constant, Predicate, Function,
-    Identity, UniversalQuantifier, ExistentialQuantifier
+    Constant,
+    ExistentialQuantifier,
+    FOLParser,
+    Function,
+    Identity,
+    Predicate,
+    UniversalQuantifier,
+    Variable,
 )
+from .parser.tfl_parser import ASTNode, Atom, BinaryOp, Negation, TFLParser, TruthValue
 
 
 class NodeStatus(Enum):
@@ -35,6 +41,7 @@ class NodeStatus(Enum):
 @dataclass
 class TreeNode:
     """A node in the truth tree."""
+
     formula: ASTNode
     signed: bool  # True = formula is TRUE, False = formula is FALSE
     line_number: int
@@ -52,13 +59,14 @@ class TreeNode:
             "source": self.source,
             "status": self.status.value,
             "checked": self.checked,
-            "is_gamma": self.is_gamma
+            "is_gamma": self.is_gamma,
         }
 
 
 @dataclass
 class Branch:
     """A branch in the truth tree."""
+
     nodes: list[TreeNode] = field(default_factory=list)
     is_closed: bool = False
     closure_reason: Optional[str] = None
@@ -109,20 +117,27 @@ class Branch:
         """Check if branch contains a contradiction."""
         # Look for P and ¬P, or T:φ and F:φ
         for i, node1 in enumerate(self.nodes):
-            for node2 in self.nodes[i+1:]:
+            for node2 in self.nodes[i + 1 :]:
                 # Same formula with opposite signs
-                if (self._formulas_equal(node1.formula, node2.formula) and
-                    node1.signed != node2.signed):
+                if (
+                    self._formulas_equal(node1.formula, node2.formula)
+                    and node1.signed != node2.signed
+                ):
                     self.is_closed = True
-                    self.closure_reason = f"Lines {node1.line_number} and {node2.line_number} contradict"
+                    self.closure_reason = (
+                        f"Lines {node1.line_number} and {node2.line_number} contradict"
+                    )
                     return True
 
                 # Explicit contradiction: T:⊥ or F:⊤
                 if isinstance(node1.formula, TruthValue):
-                    if (node1.formula.value and not node1.signed) or \
-                       (not node1.formula.value and node1.signed):
+                    if (node1.formula.value and not node1.signed) or (
+                        not node1.formula.value and node1.signed
+                    ):
                         self.is_closed = True
-                        self.closure_reason = f"Line {node1.line_number} is a contradiction"
+                        self.closure_reason = (
+                            f"Line {node1.line_number} is a contradiction"
+                        )
                         return True
 
             # FOL: Check for identity contradictions F:t=t
@@ -168,7 +183,7 @@ class Branch:
             is_closed=self.is_closed,
             closure_reason=self.closure_reason,
             constants=self.constants.copy(),
-            fresh_constant_counter=self.fresh_constant_counter
+            fresh_constant_counter=self.fresh_constant_counter,
         )
         return new_branch
 
@@ -178,14 +193,17 @@ class Branch:
             "is_closed": self.is_closed,
             "closure_reason": self.closure_reason,
             "assignments": self.get_atoms() if not self.is_closed else None,
-            "predicates": self.get_predicate_assignments() if not self.is_closed else None,
-            "constants": list(self.constants)
+            "predicates": (
+                self.get_predicate_assignments() if not self.is_closed else None
+            ),
+            "constants": list(self.constants),
         }
 
 
 @dataclass
 class TruthTree:
     """Complete truth tree structure."""
+
     branches: list[Branch] = field(default_factory=list)
     steps: list[str] = field(default_factory=list)
 
@@ -205,7 +223,7 @@ class TruthTree:
             "branches": [b.to_dict() for b in self.branches],
             "steps": self.steps,
             "is_valid": self.is_valid(),
-            "counterexample": self.get_counterexample()
+            "counterexample": self.get_counterexample(),
         }
 
 
@@ -214,9 +232,12 @@ class TruthTreeSolver:
     Builds and solves truth trees for TFL and FOL arguments.
     """
 
-    def __init__(self):
-        self.tfl_parser = TFLParser()
-        self.fol_parser = FOLParser()
+    def __init__(self, tfl_parser=None, fol_parser=None):
+        # Use centralized parsers to avoid duplication
+        from .parser_service import get_fol_parser, get_tfl_parser
+
+        self.tfl_parser = tfl_parser or get_tfl_parser()
+        self.fol_parser = fol_parser or get_fol_parser()
         self.parser = self.tfl_parser  # Default
         self.line_counter = 0
         self.logic_type = "TFL"
@@ -242,7 +263,7 @@ class TruthTreeSolver:
         elif isinstance(formula, Identity):
             return Identity(
                 self._substitute(formula.left, var, term),
-                self._substitute(formula.right, var, term)
+                self._substitute(formula.right, var, term),
             )
 
         elif isinstance(formula, Negation):
@@ -252,28 +273,28 @@ class TruthTreeSolver:
             return BinaryOp(
                 formula.operator,
                 self._substitute(formula.left, var, term),
-                self._substitute(formula.right, var, term)
+                self._substitute(formula.right, var, term),
             )
 
         elif isinstance(formula, UniversalQuantifier):
             if formula.variable == var:
                 return formula  # Variable is bound
             return UniversalQuantifier(
-                formula.variable,
-                self._substitute(formula.formula, var, term)
+                formula.variable, self._substitute(formula.formula, var, term)
             )
 
         elif isinstance(formula, ExistentialQuantifier):
             if formula.variable == var:
                 return formula  # Variable is bound
             return ExistentialQuantifier(
-                formula.variable,
-                self._substitute(formula.formula, var, term)
+                formula.variable, self._substitute(formula.formula, var, term)
             )
 
         return formula
 
-    def solve(self, premises: list[str], conclusion: str, logic_type: str = "TFL") -> TruthTree:
+    def solve(
+        self, premises: list[str], conclusion: str, logic_type: str = "TFL"
+    ) -> TruthTree:
         """
         Build a truth tree to test validity of an argument.
 
@@ -302,23 +323,31 @@ class TruthTreeSolver:
         # Add premises as TRUE
         for premise in parsed_premises:
             self.line_counter += 1
-            initial_branch.add_node(TreeNode(
-                formula=premise,
-                signed=True,
-                line_number=self.line_counter,
-                source="Premise"
-            ))
-            tree.steps.append(f"Line {self.line_counter}: T: {premise.to_string()} (Premise)")
+            initial_branch.add_node(
+                TreeNode(
+                    formula=premise,
+                    signed=True,
+                    line_number=self.line_counter,
+                    source="Premise",
+                )
+            )
+            tree.steps.append(
+                f"Line {self.line_counter}: T: {premise.to_string()} (Premise)"
+            )
 
         # Add conclusion as FALSE (negation for reductio)
         self.line_counter += 1
-        initial_branch.add_node(TreeNode(
-            formula=parsed_conclusion,
-            signed=False,
-            line_number=self.line_counter,
-            source="Negated Conclusion"
-        ))
-        tree.steps.append(f"Line {self.line_counter}: F: {parsed_conclusion.to_string()} (Negated Conclusion)")
+        initial_branch.add_node(
+            TreeNode(
+                formula=parsed_conclusion,
+                signed=False,
+                line_number=self.line_counter,
+                source="Negated Conclusion",
+            )
+        )
+        tree.steps.append(
+            f"Line {self.line_counter}: F: {parsed_conclusion.to_string()} (Negated Conclusion)"
+        )
 
         tree.branches = [initial_branch]
 
@@ -346,13 +375,17 @@ class TruthTreeSolver:
         # To check if φ is a tautology, assume F:φ and see if tree closes
         initial_branch = Branch()
         self.line_counter += 1
-        initial_branch.add_node(TreeNode(
-            formula=parsed,
-            signed=False,
-            line_number=self.line_counter,
-            source="Assumption (testing for tautology)"
-        ))
-        tree.steps.append(f"Line {self.line_counter}: F: {parsed.to_string()} (Assumed false)")
+        initial_branch.add_node(
+            TreeNode(
+                formula=parsed,
+                signed=False,
+                line_number=self.line_counter,
+                source="Assumption (testing for tautology)",
+            )
+        )
+        tree.steps.append(
+            f"Line {self.line_counter}: F: {parsed.to_string()} (Assumed false)"
+        )
 
         tree.branches = [initial_branch]
         self._expand_tree(tree)
@@ -363,7 +396,7 @@ class TruthTreeSolver:
         """Expand all branches until complete."""
         changed = True
         iterations = 0
-        max_iterations = 150  # Prevent infinite loops (increased for FOL)
+        max_iterations = 300  # Prevent infinite loops (increased for complex FOL proofs)
 
         while changed and iterations < max_iterations:
             changed = False
@@ -386,7 +419,11 @@ class TruthTreeSolver:
 
                 # First, try to expand non-gamma rules (they are one-time only)
                 for node in branch.nodes:
-                    if not node.checked and self._can_expand(node) and not node.is_gamma:
+                    if (
+                        not node.checked
+                        and self._can_expand(node)
+                        and not node.is_gamma
+                    ):
                         result = self._expand_node(node, branch, tree)
                         node.checked = True
                         if result:
@@ -453,10 +490,7 @@ class TruthTreeSolver:
         return len(constants - node.instantiated_with) > 0
 
     def _expand_node(
-        self,
-        node: TreeNode,
-        branch: Branch,
-        tree: TruthTree
+        self, node: TreeNode, branch: Branch, tree: TruthTree
     ) -> Optional[list[Branch]]:
         """
         Expand a node according to tree rules.
@@ -476,7 +510,7 @@ class TruthTreeSolver:
                 formula=inner,
                 signed=not signed,
                 line_number=self.line_counter,
-                source=f"¬ from line {node.line_number}"
+                source=f"¬ from line {node.line_number}",
             )
             branch.add_node(new_node)
             tree.steps.append(
@@ -494,22 +528,30 @@ class TruthTreeSolver:
                 if signed:  # T: φ ∧ ψ - non-branching
                     self.line_counter += 1
                     line1 = self.line_counter
-                    branch.add_node(TreeNode(
-                        formula=left,
-                        signed=True,
-                        line_number=line1,
-                        source=f"∧ from line {node.line_number}"
-                    ))
-                    tree.steps.append(f"Line {line1}: T: {left.to_string()} (∧ from line {node.line_number})")
+                    branch.add_node(
+                        TreeNode(
+                            formula=left,
+                            signed=True,
+                            line_number=line1,
+                            source=f"∧ from line {node.line_number}",
+                        )
+                    )
+                    tree.steps.append(
+                        f"Line {line1}: T: {left.to_string()} (∧ from line {node.line_number})"
+                    )
 
                     self.line_counter += 1
-                    branch.add_node(TreeNode(
-                        formula=right,
-                        signed=True,
-                        line_number=self.line_counter,
-                        source=f"∧ from line {node.line_number}"
-                    ))
-                    tree.steps.append(f"Line {self.line_counter}: T: {right.to_string()} (∧ from line {node.line_number})")
+                    branch.add_node(
+                        TreeNode(
+                            formula=right,
+                            signed=True,
+                            line_number=self.line_counter,
+                            source=f"∧ from line {node.line_number}",
+                        )
+                    )
+                    tree.steps.append(
+                        f"Line {self.line_counter}: T: {right.to_string()} (∧ from line {node.line_number})"
+                    )
                     return None
 
                 else:  # F: φ ∧ ψ - branching
@@ -517,22 +559,30 @@ class TruthTreeSolver:
                     branch2 = branch.copy()
 
                     self.line_counter += 1
-                    branch1.add_node(TreeNode(
-                        formula=left,
-                        signed=False,
-                        line_number=self.line_counter,
-                        source=f"∧ from line {node.line_number}"
-                    ))
-                    tree.steps.append(f"Line {self.line_counter}: F: {left.to_string()} (∧ branch 1)")
+                    branch1.add_node(
+                        TreeNode(
+                            formula=left,
+                            signed=False,
+                            line_number=self.line_counter,
+                            source=f"∧ from line {node.line_number}",
+                        )
+                    )
+                    tree.steps.append(
+                        f"Line {self.line_counter}: F: {left.to_string()} (∧ branch 1)"
+                    )
 
                     self.line_counter += 1
-                    branch2.add_node(TreeNode(
-                        formula=right,
-                        signed=False,
-                        line_number=self.line_counter,
-                        source=f"∧ from line {node.line_number}"
-                    ))
-                    tree.steps.append(f"Line {self.line_counter}: F: {right.to_string()} (∧ branch 2)")
+                    branch2.add_node(
+                        TreeNode(
+                            formula=right,
+                            signed=False,
+                            line_number=self.line_counter,
+                            source=f"∧ from line {node.line_number}",
+                        )
+                    )
+                    tree.steps.append(
+                        f"Line {self.line_counter}: F: {right.to_string()} (∧ branch 2)"
+                    )
 
                     return [branch1, branch2]
 
@@ -542,43 +592,59 @@ class TruthTreeSolver:
                     branch2 = branch.copy()
 
                     self.line_counter += 1
-                    branch1.add_node(TreeNode(
-                        formula=left,
-                        signed=True,
-                        line_number=self.line_counter,
-                        source=f"∨ from line {node.line_number}"
-                    ))
-                    tree.steps.append(f"Line {self.line_counter}: T: {left.to_string()} (∨ branch 1)")
+                    branch1.add_node(
+                        TreeNode(
+                            formula=left,
+                            signed=True,
+                            line_number=self.line_counter,
+                            source=f"∨ from line {node.line_number}",
+                        )
+                    )
+                    tree.steps.append(
+                        f"Line {self.line_counter}: T: {left.to_string()} (∨ branch 1)"
+                    )
 
                     self.line_counter += 1
-                    branch2.add_node(TreeNode(
-                        formula=right,
-                        signed=True,
-                        line_number=self.line_counter,
-                        source=f"∨ from line {node.line_number}"
-                    ))
-                    tree.steps.append(f"Line {self.line_counter}: T: {right.to_string()} (∨ branch 2)")
+                    branch2.add_node(
+                        TreeNode(
+                            formula=right,
+                            signed=True,
+                            line_number=self.line_counter,
+                            source=f"∨ from line {node.line_number}",
+                        )
+                    )
+                    tree.steps.append(
+                        f"Line {self.line_counter}: T: {right.to_string()} (∨ branch 2)"
+                    )
 
                     return [branch1, branch2]
 
                 else:  # F: φ ∨ ψ - non-branching
                     self.line_counter += 1
-                    branch.add_node(TreeNode(
-                        formula=left,
-                        signed=False,
-                        line_number=self.line_counter,
-                        source=f"∨ from line {node.line_number}"
-                    ))
-                    tree.steps.append(f"Line {self.line_counter}: F: {left.to_string()} (∨ from line {node.line_number})")
+                    branch.add_node(
+                        TreeNode(
+                            formula=left,
+                            signed=False,
+                            line_number=self.line_counter,
+                            source=f"∨ from line {node.line_number}",
+                        )
+                    )
+                    tree.steps.append(
+                        f"Line {self.line_counter}: F: {left.to_string()} (∨ from line {node.line_number})"
+                    )
 
                     self.line_counter += 1
-                    branch.add_node(TreeNode(
-                        formula=right,
-                        signed=False,
-                        line_number=self.line_counter,
-                        source=f"∨ from line {node.line_number}"
-                    ))
-                    tree.steps.append(f"Line {self.line_counter}: F: {right.to_string()} (∨ from line {node.line_number})")
+                    branch.add_node(
+                        TreeNode(
+                            formula=right,
+                            signed=False,
+                            line_number=self.line_counter,
+                            source=f"∨ from line {node.line_number}",
+                        )
+                    )
+                    tree.steps.append(
+                        f"Line {self.line_counter}: F: {right.to_string()} (∨ from line {node.line_number})"
+                    )
                     return None
 
             elif formula.operator == "implies":
@@ -587,43 +653,59 @@ class TruthTreeSolver:
                     branch2 = branch.copy()
 
                     self.line_counter += 1
-                    branch1.add_node(TreeNode(
-                        formula=left,
-                        signed=False,
-                        line_number=self.line_counter,
-                        source=f"→ from line {node.line_number}"
-                    ))
-                    tree.steps.append(f"Line {self.line_counter}: F: {left.to_string()} (→ branch 1)")
+                    branch1.add_node(
+                        TreeNode(
+                            formula=left,
+                            signed=False,
+                            line_number=self.line_counter,
+                            source=f"→ from line {node.line_number}",
+                        )
+                    )
+                    tree.steps.append(
+                        f"Line {self.line_counter}: F: {left.to_string()} (→ branch 1)"
+                    )
 
                     self.line_counter += 1
-                    branch2.add_node(TreeNode(
-                        formula=right,
-                        signed=True,
-                        line_number=self.line_counter,
-                        source=f"→ from line {node.line_number}"
-                    ))
-                    tree.steps.append(f"Line {self.line_counter}: T: {right.to_string()} (→ branch 2)")
+                    branch2.add_node(
+                        TreeNode(
+                            formula=right,
+                            signed=True,
+                            line_number=self.line_counter,
+                            source=f"→ from line {node.line_number}",
+                        )
+                    )
+                    tree.steps.append(
+                        f"Line {self.line_counter}: T: {right.to_string()} (→ branch 2)"
+                    )
 
                     return [branch1, branch2]
 
                 else:  # F: φ → ψ - non-branching (T:φ and F:ψ)
                     self.line_counter += 1
-                    branch.add_node(TreeNode(
-                        formula=left,
-                        signed=True,
-                        line_number=self.line_counter,
-                        source=f"→ from line {node.line_number}"
-                    ))
-                    tree.steps.append(f"Line {self.line_counter}: T: {left.to_string()} (→ from line {node.line_number})")
+                    branch.add_node(
+                        TreeNode(
+                            formula=left,
+                            signed=True,
+                            line_number=self.line_counter,
+                            source=f"→ from line {node.line_number}",
+                        )
+                    )
+                    tree.steps.append(
+                        f"Line {self.line_counter}: T: {left.to_string()} (→ from line {node.line_number})"
+                    )
 
                     self.line_counter += 1
-                    branch.add_node(TreeNode(
-                        formula=right,
-                        signed=False,
-                        line_number=self.line_counter,
-                        source=f"→ from line {node.line_number}"
-                    ))
-                    tree.steps.append(f"Line {self.line_counter}: F: {right.to_string()} (→ from line {node.line_number})")
+                    branch.add_node(
+                        TreeNode(
+                            formula=right,
+                            signed=False,
+                            line_number=self.line_counter,
+                            source=f"→ from line {node.line_number}",
+                        )
+                    )
+                    tree.steps.append(
+                        f"Line {self.line_counter}: F: {right.to_string()} (→ from line {node.line_number})"
+                    )
                     return None
 
             elif formula.operator == "iff":
@@ -633,37 +715,49 @@ class TruthTreeSolver:
 
                     self.line_counter += 1
                     l1 = self.line_counter
-                    branch1.add_node(TreeNode(
-                        formula=left,
-                        signed=True,
-                        line_number=l1,
-                        source=f"↔ from line {node.line_number}"
-                    ))
+                    branch1.add_node(
+                        TreeNode(
+                            formula=left,
+                            signed=True,
+                            line_number=l1,
+                            source=f"↔ from line {node.line_number}",
+                        )
+                    )
                     self.line_counter += 1
-                    branch1.add_node(TreeNode(
-                        formula=right,
-                        signed=True,
-                        line_number=self.line_counter,
-                        source=f"↔ from line {node.line_number}"
-                    ))
-                    tree.steps.append(f"Lines {l1}-{self.line_counter}: T: both (↔ branch 1)")
+                    branch1.add_node(
+                        TreeNode(
+                            formula=right,
+                            signed=True,
+                            line_number=self.line_counter,
+                            source=f"↔ from line {node.line_number}",
+                        )
+                    )
+                    tree.steps.append(
+                        f"Lines {l1}-{self.line_counter}: T: both (↔ branch 1)"
+                    )
 
                     self.line_counter += 1
                     l2 = self.line_counter
-                    branch2.add_node(TreeNode(
-                        formula=left,
-                        signed=False,
-                        line_number=l2,
-                        source=f"↔ from line {node.line_number}"
-                    ))
+                    branch2.add_node(
+                        TreeNode(
+                            formula=left,
+                            signed=False,
+                            line_number=l2,
+                            source=f"↔ from line {node.line_number}",
+                        )
+                    )
                     self.line_counter += 1
-                    branch2.add_node(TreeNode(
-                        formula=right,
-                        signed=False,
-                        line_number=self.line_counter,
-                        source=f"↔ from line {node.line_number}"
-                    ))
-                    tree.steps.append(f"Lines {l2}-{self.line_counter}: F: both (↔ branch 2)")
+                    branch2.add_node(
+                        TreeNode(
+                            formula=right,
+                            signed=False,
+                            line_number=self.line_counter,
+                            source=f"↔ from line {node.line_number}",
+                        )
+                    )
+                    tree.steps.append(
+                        f"Lines {l2}-{self.line_counter}: F: both (↔ branch 2)"
+                    )
 
                     return [branch1, branch2]
 
@@ -673,37 +767,49 @@ class TruthTreeSolver:
 
                     self.line_counter += 1
                     l1 = self.line_counter
-                    branch1.add_node(TreeNode(
-                        formula=left,
-                        signed=True,
-                        line_number=l1,
-                        source=f"↔ from line {node.line_number}"
-                    ))
+                    branch1.add_node(
+                        TreeNode(
+                            formula=left,
+                            signed=True,
+                            line_number=l1,
+                            source=f"↔ from line {node.line_number}",
+                        )
+                    )
                     self.line_counter += 1
-                    branch1.add_node(TreeNode(
-                        formula=right,
-                        signed=False,
-                        line_number=self.line_counter,
-                        source=f"↔ from line {node.line_number}"
-                    ))
-                    tree.steps.append(f"Lines {l1}-{self.line_counter}: T:left, F:right (↔ branch 1)")
+                    branch1.add_node(
+                        TreeNode(
+                            formula=right,
+                            signed=False,
+                            line_number=self.line_counter,
+                            source=f"↔ from line {node.line_number}",
+                        )
+                    )
+                    tree.steps.append(
+                        f"Lines {l1}-{self.line_counter}: T:left, F:right (↔ branch 1)"
+                    )
 
                     self.line_counter += 1
                     l2 = self.line_counter
-                    branch2.add_node(TreeNode(
-                        formula=left,
-                        signed=False,
-                        line_number=l2,
-                        source=f"↔ from line {node.line_number}"
-                    ))
+                    branch2.add_node(
+                        TreeNode(
+                            formula=left,
+                            signed=False,
+                            line_number=l2,
+                            source=f"↔ from line {node.line_number}",
+                        )
+                    )
                     self.line_counter += 1
-                    branch2.add_node(TreeNode(
-                        formula=right,
-                        signed=True,
-                        line_number=self.line_counter,
-                        source=f"↔ from line {node.line_number}"
-                    ))
-                    tree.steps.append(f"Lines {l2}-{self.line_counter}: F:left, T:right (↔ branch 2)")
+                    branch2.add_node(
+                        TreeNode(
+                            formula=right,
+                            signed=True,
+                            line_number=self.line_counter,
+                            source=f"↔ from line {node.line_number}",
+                        )
+                    )
+                    tree.steps.append(
+                        f"Lines {l2}-{self.line_counter}: F:left, T:right (↔ branch 2)"
+                    )
 
                     return [branch1, branch2]
 
@@ -723,7 +829,7 @@ class TruthTreeSolver:
                 formula=instantiated,
                 signed=False,
                 line_number=self.line_counter,
-                source=f"F:∀ from line {node.line_number} [{var}/{fresh_const_name}]"
+                source=f"F:∀ from line {node.line_number} [{var}/{fresh_const_name}]",
             )
             branch.add_node(new_node)
             tree.steps.append(
@@ -746,7 +852,7 @@ class TruthTreeSolver:
                 formula=instantiated,
                 signed=True,
                 line_number=self.line_counter,
-                source=f"T:∃ from line {node.line_number} [{var}/{fresh_const_name}]"
+                source=f"T:∃ from line {node.line_number} [{var}/{fresh_const_name}]",
             )
             branch.add_node(new_node)
             tree.steps.append(
@@ -758,10 +864,7 @@ class TruthTreeSolver:
         return None
 
     def _expand_gamma_node(
-        self,
-        node: TreeNode,
-        branch: Branch,
-        tree: TruthTree
+        self, node: TreeNode, branch: Branch, tree: TruthTree
     ) -> Optional[list[Branch]]:
         """
         Expand a gamma node (T:∀x or F:∃x) with available constants.
@@ -794,7 +897,7 @@ class TruthTreeSolver:
                 formula=instantiated,
                 signed=True,
                 line_number=self.line_counter,
-                source=f"T:∀ from line {node.line_number} [{var}/{const_name}]"
+                source=f"T:∀ from line {node.line_number} [{var}/{const_name}]",
             )
             branch.add_node(new_node)
             tree.steps.append(
@@ -815,7 +918,7 @@ class TruthTreeSolver:
                 formula=instantiated,
                 signed=False,
                 line_number=self.line_counter,
-                source=f"F:∃ from line {node.line_number} [{var}/{const_name}]"
+                source=f"F:∃ from line {node.line_number} [{var}/{const_name}]",
             )
             branch.add_node(new_node)
             tree.steps.append(
