@@ -1,0 +1,117 @@
+# Example: Vulnerable Policy with Privilege Escalation Path
+# Low-privilege user can escalate to admin through role chaining
+
+policy:
+  id: vuln-escalation
+  name: "Vulnerable - Privilege Escalation"
+  version: "1.0"
+
+subjects:
+  - id: mallory
+    name: "Mallory Hacker"
+    type: user
+    attributes:
+      department: contractor
+      level: junior
+
+  - id: trusted-admin
+    name: "Trusted Admin"
+    type: user
+
+roles:
+  - id: guest
+    name: "Guest Access"
+    description: "Minimal read access"
+    permissions:
+      - id: perm-guest-read
+        effect: allow
+        actions:
+          - pattern: "read"
+        resources:
+          - pattern: "public:*"
+
+  - id: role-manager
+    name: "Role Manager"
+    description: "Can assign roles to users"
+    permissions:
+      # DANGEROUS: Can assign ANY role including admin!
+      - id: perm-assign-roles
+        effect: allow
+        actions:
+          - pattern: "iam:assign-role"
+          - pattern: "iam:create-binding"
+        resources:
+          - pattern: "iam:role:*"  # Wildcard allows admin role too!
+
+  - id: user-manager
+    name: "User Manager"
+    description: "Can create/modify users"
+    permissions:
+      - id: perm-manage-users
+        effect: allow
+        actions:
+          - pattern: "iam:create-user"
+          - pattern: "iam:modify-user"
+          - pattern: "iam:delete-user"
+        resources:
+          - pattern: "iam:user:*"
+
+  - id: admin
+    name: "Administrator"
+    description: "Full access"
+    permissions:
+      - id: perm-admin-all
+        effect: allow
+        actions:
+          - pattern: "*"
+        resources:
+          - pattern: "*"
+
+  - id: power-user
+    name: "Power User"
+    description: "Combines several capabilities"
+    permissions:
+      - id: perm-power-read
+        effect: allow
+        actions:
+          - pattern: "read"
+          - pattern: "list"
+        resources:
+          - pattern: "*"
+
+role_hierarchy:
+  # Power user inherits from guest
+  - child_role_id: power-user
+    parent_role_ids:
+      - guest
+  # Power user also gets role-manager capabilities
+  # This creates escalation path!
+  - child_role_id: power-user
+    parent_role_ids:
+      - role-manager
+
+role_bindings:
+  # Mallory only has guest access directly...
+  - id: mallory-guest
+    subject_id: mallory
+    role_id: guest
+
+  # But also has power-user which inherits role-manager!
+  - id: mallory-power
+    subject_id: mallory
+    role_id: power-user
+
+  # Trusted admin is fine
+  - id: trusted-admin-admin
+    subject_id: trusted-admin
+    role_id: admin
+
+# Expected issues:
+# 1. Mallory (junior contractor) can escalate to admin:
+#    - Has power-user role
+#    - power-user inherits role-manager
+#    - role-manager can assign iam:role:admin
+#    - Mallory can assign admin role to herself!
+#
+# 2. role-manager with wildcard "iam:role:*" is dangerous
+#    - Should be "iam:role:guest" or "iam:role:power-user" etc.

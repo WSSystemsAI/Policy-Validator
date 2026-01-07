@@ -1,0 +1,136 @@
+# Example: Vulnerable Policy with Separation of Duties Violation
+# Single user has both approval and execution powers
+
+policy:
+  id: vuln-sod
+  name: "Vulnerable - SoD Violation"
+  version: "1.0"
+
+subjects:
+  - id: finance-user
+    name: "Finance User"
+    type: user
+    attributes:
+      department: finance
+
+  - id: audit-user
+    name: "Audit User"
+    type: user
+    attributes:
+      department: compliance
+
+  - id: super-user
+    name: "Super User (Violation)"
+    type: user
+    attributes:
+      department: executive
+
+roles:
+  - id: payment-creator
+    name: "Payment Creator"
+    description: "Can create payment requests"
+    permissions:
+      - id: perm-create-payment
+        effect: allow
+        actions:
+          - pattern: "payment:create"
+          - pattern: "payment:submit"
+        resources:
+          - pattern: "finance:payments:*"
+
+  - id: payment-approver
+    name: "Payment Approver"
+    description: "Can approve payment requests"
+    permissions:
+      - id: perm-approve-payment
+        effect: allow
+        actions:
+          - pattern: "payment:approve"
+          - pattern: "payment:reject"
+        resources:
+          - pattern: "finance:payments:*"
+
+  - id: payment-executor
+    name: "Payment Executor"
+    description: "Can execute approved payments"
+    permissions:
+      - id: perm-execute-payment
+        effect: allow
+        actions:
+          - pattern: "payment:execute"
+          - pattern: "payment:cancel"
+        resources:
+          - pattern: "finance:payments:*"
+
+  - id: auditor
+    name: "Auditor"
+    description: "Read-only access for audit"
+    permissions:
+      - id: perm-audit-read
+        effect: allow
+        actions:
+          - pattern: "read"
+          - pattern: "list"
+          - pattern: "export"
+        resources:
+          - pattern: "finance:*"
+          - pattern: "audit:*"
+
+role_bindings:
+  # Finance user can create payments
+  - id: finance-creator
+    subject_id: finance-user
+    role_id: payment-creator
+
+  # Audit user has read access
+  - id: audit-readonly
+    subject_id: audit-user
+    role_id: auditor
+
+  # VIOLATION: Super user has ALL payment roles!
+  - id: super-creator
+    subject_id: super-user
+    role_id: payment-creator
+
+  - id: super-approver
+    subject_id: super-user
+    role_id: payment-approver
+
+  - id: super-executor
+    subject_id: super-user
+    role_id: payment-executor
+
+# Separation of Duties constraints
+sod_constraints:
+  # No one should be able to both create and approve payments
+  - id: sod-create-approve
+    name: "Payment Create/Approve Separation"
+    type: role
+    exclusive_items:
+      - payment-creator
+      - payment-approver
+    description: "Prevents self-approval of payments"
+
+  # No one should be able to both approve and execute payments
+  - id: sod-approve-execute
+    name: "Payment Approve/Execute Separation"
+    type: role
+    exclusive_items:
+      - payment-approver
+      - payment-executor
+    description: "Prevents approver from executing their own approvals"
+
+  # Permission-level SoD: Cannot have both create and execute permissions
+  - id: sod-perm-create-execute
+    name: "Create/Execute Permission Separation"
+    type: permission
+    exclusive_items:
+      - perm-create-payment
+      - perm-execute-payment
+    description: "Creator should not execute payments"
+
+# Expected issues:
+# 1. super-user violates sod-create-approve (has payment-creator AND payment-approver)
+# 2. super-user violates sod-approve-execute (has payment-approver AND payment-executor)
+# 3. super-user violates sod-perm-create-execute (has perm-create-payment AND perm-execute-payment)
+# This means super-user can create, approve, AND execute payments - complete fraud risk!

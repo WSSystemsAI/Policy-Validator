@@ -1,0 +1,83 @@
+# Example: Vulnerable Policy with Conflicting Rules
+# Contains ALLOW and DENY for same action/resource without clear priority
+
+policy:
+  id: vuln-conflicts
+  name: "Vulnerable - Conflicting Rules"
+  version: "1.0"
+
+subjects:
+  - id: alice
+    name: "Alice Smith"
+    type: user
+
+  - id: bob
+    name: "Bob Jones"
+    type: user
+
+roles:
+  - id: data-writer
+    name: "Data Writer"
+    permissions:
+      # ALLOWS writing to database
+      - id: perm-allow-db-write
+        effect: allow
+        actions:
+          - pattern: "write"
+          - pattern: "update"
+          - pattern: "delete"
+        resources:
+          - pattern: "database:*"
+
+  - id: data-protector
+    name: "Data Protection"
+    permissions:
+      # DENIES writing to database - CONFLICT!
+      - id: perm-deny-db-write
+        effect: deny
+        actions:
+          - pattern: "write"
+          - pattern: "update"
+        resources:
+          - pattern: "database:*"
+        # NOTE: No priority set, same as allow rule = CONFLICT
+
+  - id: config-manager
+    name: "Config Manager"
+    permissions:
+      # Allow config writes
+      - id: perm-allow-config
+        effect: allow
+        actions:
+          - pattern: "*"
+        resources:
+          - pattern: "config:*"
+
+      # But also denies config writes - CONFLICT within same role!
+      - id: perm-deny-config-prod
+        effect: deny
+        actions:
+          - pattern: "update"
+          - pattern: "delete"
+        resources:
+          - pattern: "config:production:*"
+        # Same priority = ambiguous
+
+role_bindings:
+  # Alice has both conflicting roles!
+  - id: alice-writer
+    subject_id: alice
+    role_id: data-writer
+
+  - id: alice-protector
+    subject_id: alice
+    role_id: data-protector
+
+  # Bob just has config-manager with internal conflict
+  - id: bob-config
+    subject_id: bob
+    role_id: config-manager
+
+# Expected issues:
+# 1. Alice has both ALLOW and DENY for "write" on "database:*" (inter-role conflict)
+# 2. Bob has both ALLOW and DENY for "update"/"delete" on "config:production:*" (intra-role conflict)
