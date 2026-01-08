@@ -81,6 +81,13 @@ from .reporter import (
     to_markdown,
 )
 
+from .remediation import (
+    RemediationEngine,
+    RemediationPlan,
+    RemediationStep,
+    generate_remediation_report,
+)
+
 # CLI entry point
 from .cli import main as cli_main
 
@@ -130,6 +137,12 @@ __all__ = [
     "print_result",
     "to_json",
     "to_markdown",
+
+    # Remediation
+    "RemediationEngine",
+    "RemediationPlan",
+    "RemediationStep",
+    "generate_remediation_report",
 
     # CLI
     "cli_main",

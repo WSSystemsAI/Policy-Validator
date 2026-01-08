@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Example Policies - Policy Validator{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Example Policies</h1>
+    <p>Explore these example policies to see how the validator works with different scenarios.</p>
+</div>
+
+<div class="examples-grid">
+    {% for example in examples %}
+    <div class="example-card {% if example.is_safe %}safe{% else %}vulnerable{% endif %}">
+        <div class="example-header">
+            <h3>{{ example.name }}</h3>
+            <span class="example-badge {% if example.is_safe %}badge-safe{% else %}badge-vuln{% endif %}">
+                {% if example.is_safe %}Safe{% else %}Has Issues{% endif %}
+            </span>
+        </div>
+        <p class="example-description">{{ example.description }}</p>
+        <div class="example-actions">
+            <a href="{{ url_for('view_example', filename=example.filename) }}" class="btn btn-primary">
+                Validate
+            </a>
+        </div>
+    </div>
+    {% else %}
+    <div class="no-examples">
+        <p>No example policies found.</p>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="examples-info">
+    <h2>Policy Format</h2>
+    <p>Policies can be written in YAML or JSON format with the following structure:</p>
+    <pre class="example-code">
+policy:
+  id: my-policy
+  name: "My Access Policy"
+  version: "1.0"
+
+subjects:
+  - id: user-1
+    name: "User One"
+    type: user
+
+roles:
+  - id: viewer
+    name: "Viewer Role"
+    permissions:
+      - id: perm-read
+        effect: allow
+        actions:
+          - pattern: "read"
+        resources:
+          - pattern: "*"
+
+role_bindings:
+  - id: binding-1
+    subject_id: user-1
+    role_id: viewer
+
+sod_constraints:
+  - id: sod-1
+    name: "Admin/Auditor Separation"
+    type: role
+    exclusive_items:
+      - admin
+      - auditor
+    </pre>
+</div>
+{% endblock %}

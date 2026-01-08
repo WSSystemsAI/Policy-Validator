@@ -1,0 +1,326 @@
+# GCP IAM Example: BigQuery Data Warehouse Access
+# Demonstrates GCP IAM patterns for data analytics platform
+
+policy:
+  id: gcp-iam-bigquery
+  name: "GCP BigQuery Data Warehouse Access"
+  version: "2024-01"
+  metadata:
+    cloud_provider: gcp
+    service: bigquery
+    project: analytics-prod-12345
+
+subjects:
+  # Data engineering team
+  - id: data-engineer-alice
+    name: "Alice (Data Engineer)"
+    type: user
+    attributes:
+      department: data-engineering
+      team: etl
+
+  - id: data-engineer-bob
+    name: "Bob (Data Engineer)"
+    type: user
+    attributes:
+      department: data-engineering
+      team: pipelines
+
+  # Data science team
+  - id: data-scientist-carol
+    name: "Carol (Data Scientist)"
+    type: user
+    attributes:
+      department: data-science
+      clearance: pii-access
+
+  - id: data-analyst-dave
+    name: "Dave (Data Analyst)"
+    type: user
+    attributes:
+      department: analytics
+      clearance: no-pii
+
+  # BI team
+  - id: bi-team
+    name: "BI Team Group"
+    type: group
+    attributes:
+      department: business-intelligence
+
+  # Service accounts
+  - id: sa-etl-pipeline
+    name: "ETL Pipeline Service Account"
+    type: service_account
+    attributes:
+      service: dataflow
+      environment: production
+
+  - id: sa-ml-training
+    name: "ML Training Service Account"
+    type: service_account
+    attributes:
+      service: vertex-ai
+      environment: production
+
+  - id: sa-looker
+    name: "Looker Service Account"
+    type: service_account
+    attributes:
+      service: looker
+      purpose: bi-reporting
+
+  # Admin
+  - id: admin-eve
+    name: "Eve (Platform Admin)"
+    type: user
+    attributes:
+      department: platform
+      clearance: admin
+
+roles:
+  # BigQuery data viewer (read-only, no PII)
+  - id: bq-data-viewer
+    name: "BigQuery Data Viewer"
+    description: "Read-only access to non-sensitive datasets"
+    permissions:
+      - id: perm-bq-read
+        effect: allow
+        actions:
+          - pattern: "bigquery.tables.getData"
+          - pattern: "bigquery.tables.list"
+          - pattern: "bigquery.datasets.get"
+          - pattern: "bigquery.jobs.create"
+        resources:
+          - pattern: "bigquery:datasets/public_*"
+          - pattern: "bigquery:datasets/analytics_*"
+
+      # Explicitly deny PII datasets
+      - id: perm-deny-pii
+        effect: deny
+        actions:
+          - pattern: "bigquery.tables.getData"
+        resources:
+          - pattern: "bigquery:datasets/pii_*"
+          - pattern: "bigquery:datasets/*_pii"
+
+  # BigQuery data editor
+  - id: bq-data-editor
+    name: "BigQuery Data Editor"
+    description: "Read/write access to datasets"
+    permissions:
+      - id: perm-bq-write
+        effect: allow
+        actions:
+          - pattern: "bigquery.tables.getData"
+          - pattern: "bigquery.tables.create"
+          - pattern: "bigquery.tables.update"
+          - pattern: "bigquery.tables.delete"
+          - pattern: "bigquery.tables.list"
+          - pattern: "bigquery.datasets.get"
+          - pattern: "bigquery.jobs.create"
+        resources:
+          - pattern: "bigquery:datasets/*"
+
+  # PII data accessor (special clearance)
+  - id: bq-pii-accessor
+    name: "BigQuery PII Accessor"
+    description: "Access to PII datasets (requires clearance)"
+    permissions:
+      - id: perm-pii-read
+        effect: allow
+        actions:
+          - pattern: "bigquery.tables.getData"
+          - pattern: "bigquery.tables.list"
+        resources:
+          - pattern: "bigquery:datasets/pii_*"
+          - pattern: "bigquery:datasets/*_pii"
+
+  # Dataset admin
+  - id: bq-dataset-admin
+    name: "BigQuery Dataset Admin"
+    description: "Can create and manage datasets"
+    permissions:
+      - id: perm-dataset-admin
+        effect: allow
+        actions:
+          - pattern: "bigquery.datasets.create"
+          - pattern: "bigquery.datasets.delete"
+          - pattern: "bigquery.datasets.update"
+          - pattern: "bigquery.datasets.getIamPolicy"
+          - pattern: "bigquery.datasets.setIamPolicy"
+        resources:
+          - pattern: "bigquery:datasets/*"
+
+  # Job runner (for ETL pipelines)
+  - id: bq-job-runner
+    name: "BigQuery Job Runner"
+    description: "Can run BigQuery jobs"
+    permissions:
+      - id: perm-jobs
+        effect: allow
+        actions:
+          - pattern: "bigquery.jobs.create"
+          - pattern: "bigquery.jobs.get"
+          - pattern: "bigquery.jobs.list"
+          - pattern: "bigquery.jobs.cancel"
+        resources:
+          - pattern: "bigquery:jobs/*"
+
+      - id: perm-job-data
+        effect: allow
+        actions:
+          - pattern: "bigquery.tables.getData"
+          - pattern: "bigquery.tables.create"
+          - pattern: "bigquery.tables.updateData"
+        resources:
+          - pattern: "bigquery:datasets/*"
+
+  # IAM admin (dangerous!)
+  - id: bq-iam-admin
+    name: "BigQuery IAM Admin"
+    description: "Can modify IAM policies on datasets"
+    permissions:
+      - id: perm-iam-admin
+        effect: allow
+        actions:
+          - pattern: "bigquery.datasets.getIamPolicy"
+          - pattern: "bigquery.datasets.setIamPolicy"
+          - pattern: "resourcemanager.projects.getIamPolicy"
+          - pattern: "resourcemanager.projects.setIamPolicy"
+        resources:
+          - pattern: "bigquery:*"
+          - pattern: "project:*"
+
+  # Full BigQuery admin
+  - id: bq-admin
+    name: "BigQuery Administrator"
+    description: "Full BigQuery access"
+    permissions:
+      - id: perm-bq-admin
+        effect: allow
+        actions:
+          - pattern: "bigquery.*"
+        resources:
+          - pattern: "bigquery:*"
+
+role_bindings:
+  # Data engineers
+  - id: alice-editor
+    subject_id: data-engineer-alice
+    role_id: bq-data-editor
+
+  - id: alice-dataset-admin
+    subject_id: data-engineer-alice
+    role_id: bq-dataset-admin
+
+  - id: bob-editor
+    subject_id: data-engineer-bob
+    role_id: bq-data-editor
+
+  # Data scientists
+  - id: carol-viewer
+    subject_id: data-scientist-carol
+    role_id: bq-data-viewer
+
+  - id: carol-pii
+    subject_id: data-scientist-carol
+    role_id: bq-pii-accessor
+
+  # Analysts
+  - id: dave-viewer
+    subject_id: data-analyst-dave
+    role_id: bq-data-viewer
+
+  # BI team
+  - id: bi-viewer
+    subject_id: bi-team
+    role_id: bq-data-viewer
+
+  # Service accounts
+  - id: etl-job-runner
+    subject_id: sa-etl-pipeline
+    role_id: bq-job-runner
+
+  - id: ml-data-access
+    subject_id: sa-ml-training
+    role_id: bq-data-viewer
+
+  - id: ml-pii-access
+    subject_id: sa-ml-training
+    role_id: bq-pii-accessor
+
+  - id: looker-viewer
+    subject_id: sa-looker
+    role_id: bq-data-viewer
+
+  # Admin
+  - id: eve-admin
+    subject_id: admin-eve
+    role_id: bq-admin
+
+  - id: eve-iam
+    subject_id: admin-eve
+    role_id: bq-iam-admin
+
+role_hierarchy:
+  # Editor inherits viewer
+  - child_role_id: bq-data-editor
+    parent_role_ids:
+      - bq-data-viewer
+
+  # Admin inherits everything
+  - child_role_id: bq-admin
+    parent_role_ids:
+      - bq-data-editor
+      - bq-dataset-admin
+      - bq-job-runner
+
+sod_constraints:
+  # IAM admin shouldn't also have data access
+  # (Prevents granting self additional permissions)
+  - id: sod-iam-data
+    name: "IAM Admin/Data Access Separation"
+    type: role
+    exclusive_items:
+      - bq-iam-admin
+      - bq-data-editor
+    description: "IAM admins should not have data write access"
+
+  # Full admin and IAM admin separation
+  - id: sod-admin-iam
+    name: "Admin/IAM Separation"
+    type: role
+    exclusive_items:
+      - bq-admin
+      - bq-iam-admin
+    description: "Full admin and IAM admin should be separate"
+
+  # Dataset admin and PII accessor separation
+  # (Prevents creating datasets to exfiltrate PII)
+  - id: sod-dataset-pii
+    name: "Dataset Admin/PII Separation"
+    type: role
+    exclusive_items:
+      - bq-dataset-admin
+      - bq-pii-accessor
+    description: "Dataset admins should not have PII access"
+
+critical_resources:
+  - resource_pattern:
+      pattern: "bigquery:datasets/pii_*"
+    required_actions:
+      - "bigquery.tables.getData"
+      - "bigquery.datasets.setIamPolicy"
+    description: "PII datasets - must have explicit access controls"
+
+  - resource_pattern:
+      pattern: "project:*"
+    required_actions:
+      - "resourcemanager.projects.setIamPolicy"
+    description: "Project IAM - can grant broad access"
+
+# Expected issues:
+# 1. admin-eve violates sod-admin-iam (has both bq-admin and bq-iam-admin)
+# 2. data-scientist-carol has bq-data-viewer which denies PII, but also bq-pii-accessor which allows it (conflict)
+# 3. sa-ml-training has both viewer (denies PII) and pii-accessor (allows PII)

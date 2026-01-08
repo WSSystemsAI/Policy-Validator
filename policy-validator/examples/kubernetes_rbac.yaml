@@ -1,0 +1,331 @@
+# Kubernetes RBAC Example: Multi-tenant Cluster Access
+# Demonstrates K8s RBAC patterns with namespace isolation
+
+policy:
+  id: k8s-rbac-multitenant
+  name: "Kubernetes Multi-tenant RBAC"
+  version: "2024-01"
+  metadata:
+    platform: kubernetes
+    cluster: production-east
+    tenant_model: namespace-isolation
+
+subjects:
+  # Development teams
+  - id: dev-team-alpha
+    name: "Alpha Team Developer"
+    type: group
+    attributes:
+      team: alpha
+      namespace: alpha-prod
+
+  - id: dev-team-beta
+    name: "Beta Team Developer"
+    type: group
+    attributes:
+      team: beta
+      namespace: beta-prod
+
+  # Individual developers
+  - id: alice
+    name: "Alice (Alpha Lead)"
+    type: user
+    attributes:
+      team: alpha
+      role: tech-lead
+
+  - id: bob
+    name: "Bob (Beta Developer)"
+    type: user
+    attributes:
+      team: beta
+
+  # Platform team
+  - id: platform-ops
+    name: "Platform Operations"
+    type: group
+    attributes:
+      team: platform
+      clearance: cluster-wide
+
+  - id: charlie
+    name: "Charlie (Platform Engineer)"
+    type: user
+    attributes:
+      team: platform
+
+  # Service accounts
+  - id: sa-alpha-app
+    name: "Alpha App Service Account"
+    type: service_account
+    attributes:
+      namespace: alpha-prod
+
+  - id: sa-monitoring
+    name: "Monitoring Service Account"
+    type: service_account
+    attributes:
+      namespace: monitoring
+
+  # Cluster admin
+  - id: cluster-admin-user
+    name: "Cluster Administrator"
+    type: user
+    attributes:
+      clearance: cluster-admin
+
+roles:
+  # Namespace developer - can manage workloads in their namespace
+  - id: namespace-developer
+    name: "Namespace Developer"
+    description: "Deploy and manage workloads within a namespace"
+    permissions:
+      - id: perm-workload-manage
+        effect: allow
+        actions:
+          - pattern: "pods:create"
+          - pattern: "pods:get"
+          - pattern: "pods:list"
+          - pattern: "pods:delete"
+          - pattern: "deployments:*"
+          - pattern: "services:*"
+          - pattern: "configmaps:*"
+        resources:
+          - pattern: "namespace:*"
+
+      - id: perm-secrets-read
+        effect: allow
+        actions:
+          - pattern: "secrets:get"
+          - pattern: "secrets:list"
+        resources:
+          - pattern: "namespace:*"
+
+  # Namespace admin - full control within namespace
+  - id: namespace-admin
+    name: "Namespace Administrator"
+    description: "Full control within a namespace including RBAC"
+    permissions:
+      - id: perm-namespace-all
+        effect: allow
+        actions:
+          - pattern: "*"
+        resources:
+          - pattern: "namespace:*"
+
+      # But cannot modify namespace itself
+      - id: perm-deny-namespace-delete
+        effect: deny
+        actions:
+          - pattern: "namespaces:delete"
+        resources:
+          - pattern: "namespace:*"
+
+  # Read-only viewer
+  - id: namespace-viewer
+    name: "Namespace Viewer"
+    description: "Read-only access to namespace resources"
+    permissions:
+      - id: perm-readonly
+        effect: allow
+        actions:
+          - pattern: "*:get"
+          - pattern: "*:list"
+          - pattern: "*:watch"
+        resources:
+          - pattern: "namespace:*"
+
+      # Deny access to secrets even for viewing
+      - id: perm-deny-secrets
+        effect: deny
+        actions:
+          - pattern: "secrets:*"
+        resources:
+          - pattern: "namespace:*"
+
+  # Cluster-wide reader (for monitoring)
+  - id: cluster-reader
+    name: "Cluster Reader"
+    description: "Read-only access across all namespaces"
+    permissions:
+      - id: perm-cluster-read
+        effect: allow
+        actions:
+          - pattern: "*:get"
+          - pattern: "*:list"
+          - pattern: "*:watch"
+        resources:
+          - pattern: "cluster:*"
+
+  # Node manager (platform team)
+  - id: node-manager
+    name: "Node Manager"
+    description: "Manage cluster nodes"
+    permissions:
+      - id: perm-node-manage
+        effect: allow
+        actions:
+          - pattern: "nodes:*"
+        resources:
+          - pattern: "cluster:nodes"
+
+      - id: perm-node-pods
+        effect: allow
+        actions:
+          - pattern: "pods:get"
+          - pattern: "pods:list"
+          - pattern: "pods:delete"
+        resources:
+          - pattern: "cluster:*"
+
+  # RBAC manager (dangerous!)
+  - id: rbac-manager
+    name: "RBAC Manager"
+    description: "Can create and modify RBAC resources"
+    permissions:
+      - id: perm-rbac-manage
+        effect: allow
+        actions:
+          - pattern: "roles:*"
+          - pattern: "rolebindings:*"
+          - pattern: "clusterroles:*"
+          - pattern: "clusterrolebindings:*"
+        resources:
+          - pattern: "cluster:*"
+
+  # Cluster admin - full access
+  - id: cluster-admin
+    name: "Cluster Administrator"
+    description: "Full cluster access"
+    permissions:
+      - id: perm-cluster-admin
+        effect: allow
+        actions:
+          - pattern: "*"
+        resources:
+          - pattern: "*"
+
+  # Secret manager
+  - id: secret-manager
+    name: "Secret Manager"
+    description: "Manage secrets across namespaces"
+    permissions:
+      - id: perm-secrets-full
+        effect: allow
+        actions:
+          - pattern: "secrets:*"
+        resources:
+          - pattern: "cluster:*"
+
+role_bindings:
+  # Alpha team bindings
+  - id: alpha-team-dev
+    subject_id: dev-team-alpha
+    role_id: namespace-developer
+
+  - id: alice-ns-admin
+    subject_id: alice
+    role_id: namespace-admin
+
+  # Beta team bindings
+  - id: beta-team-dev
+    subject_id: dev-team-beta
+    role_id: namespace-developer
+
+  - id: bob-dev
+    subject_id: bob
+    role_id: namespace-developer
+
+  # Platform team bindings
+  - id: platform-nodes
+    subject_id: platform-ops
+    role_id: node-manager
+
+  - id: platform-reader
+    subject_id: platform-ops
+    role_id: cluster-reader
+
+  - id: charlie-rbac
+    subject_id: charlie
+    role_id: rbac-manager
+
+  # Service account bindings
+  - id: alpha-sa-dev
+    subject_id: sa-alpha-app
+    role_id: namespace-developer
+
+  - id: monitoring-sa-reader
+    subject_id: sa-monitoring
+    role_id: cluster-reader
+
+  # Cluster admin
+  - id: admin-full
+    subject_id: cluster-admin-user
+    role_id: cluster-admin
+
+  - id: admin-rbac
+    subject_id: cluster-admin-user
+    role_id: rbac-manager
+
+role_hierarchy:
+  # Namespace admin inherits developer
+  - child_role_id: namespace-admin
+    parent_role_ids:
+      - namespace-developer
+
+  # Cluster admin inherits everything
+  - child_role_id: cluster-admin
+    parent_role_ids:
+      - namespace-admin
+      - node-manager
+      - cluster-reader
+
+sod_constraints:
+  # Can't be both RBAC manager and cluster admin
+  # (RBAC manager should be separate from operational access)
+  - id: sod-rbac-admin
+    name: "RBAC/Admin Separation"
+    type: role
+    exclusive_items:
+      - rbac-manager
+      - cluster-admin
+    description: "RBAC changes should require separate approval"
+
+  # Can't manage both secrets and regular workloads
+  # (Secret managers shouldn't deploy apps that use those secrets)
+  - id: sod-secrets-deploy
+    name: "Secrets/Deploy Separation"
+    type: role
+    exclusive_items:
+      - secret-manager
+      - namespace-developer
+    description: "Prevents self-injection of secrets"
+
+  # Node managers shouldn't also have RBAC access
+  - id: sod-node-rbac
+    name: "Node/RBAC Separation"
+    type: role
+    exclusive_items:
+      - node-manager
+      - rbac-manager
+    description: "Prevents privilege escalation via node access"
+
+critical_resources:
+  - resource_pattern:
+      pattern: "cluster:clusterrolebindings"
+    required_actions:
+      - "clusterrolebindings:create"
+      - "clusterrolebindings:delete"
+    description: "Cluster role bindings - can grant cluster-wide access"
+
+  - resource_pattern:
+      pattern: "namespace:kube-system"
+    required_actions:
+      - "*:create"
+      - "*:delete"
+    description: "kube-system namespace - critical infrastructure"
+
+# Expected issues:
+# 1. cluster-admin-user violates sod-rbac-admin (has both cluster-admin and rbac-manager)
+# 2. namespace-viewer has overlapping ALLOW/DENY on secrets
+# 3. Platform team (charlie) has RBAC access which could escalate privileges

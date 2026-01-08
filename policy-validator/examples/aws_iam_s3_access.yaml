@@ -1,0 +1,246 @@
+# AWS IAM Example: S3 Bucket Access Control
+# Demonstrates realistic AWS IAM patterns with potential issues
+
+policy:
+  id: aws-iam-s3-access
+  name: "AWS S3 Access Control Policy"
+  version: "2024-01"
+  metadata:
+    cloud_provider: aws
+    service: s3
+    environment: production
+
+subjects:
+  # Development team
+  - id: dev-alice
+    name: "Alice (Developer)"
+    type: user
+    attributes:
+      department: engineering
+      team: backend
+      aws_account: "123456789012"
+
+  - id: dev-bob
+    name: "Bob (Developer)"
+    type: user
+    attributes:
+      department: engineering
+      team: frontend
+
+  # Operations team
+  - id: ops-charlie
+    name: "Charlie (DevOps)"
+    type: user
+    attributes:
+      department: operations
+      team: platform
+
+  # Service accounts
+  - id: lambda-processor
+    name: "Lambda Data Processor"
+    type: service_account
+    attributes:
+      service: lambda
+      function: data-processor
+
+  - id: ec2-app-server
+    name: "EC2 Application Server"
+    type: service_account
+    attributes:
+      service: ec2
+      instance_profile: app-server-profile
+
+  # Admin
+  - id: admin-dana
+    name: "Dana (Cloud Admin)"
+    type: user
+    attributes:
+      department: it
+      clearance: admin
+
+roles:
+  # Read-only access to specific buckets
+  - id: s3-reader
+    name: "S3 Read Only"
+    description: "Read access to application data buckets"
+    permissions:
+      - id: perm-s3-read
+        effect: allow
+        actions:
+          - pattern: "s3:GetObject"
+          - pattern: "s3:ListBucket"
+          - pattern: "s3:GetBucketLocation"
+        resources:
+          - pattern: "arn:aws:s3:::app-data-*"
+          - pattern: "arn:aws:s3:::app-data-*/*"
+
+  # Write access to application buckets
+  - id: s3-writer
+    name: "S3 Write Access"
+    description: "Read/write access to application data"
+    permissions:
+      - id: perm-s3-write
+        effect: allow
+        actions:
+          - pattern: "s3:GetObject"
+          - pattern: "s3:PutObject"
+          - pattern: "s3:DeleteObject"
+          - pattern: "s3:ListBucket"
+        resources:
+          - pattern: "arn:aws:s3:::app-data-*"
+          - pattern: "arn:aws:s3:::app-data-*/*"
+
+      # Deny delete on production bucket (safety)
+      - id: perm-deny-prod-delete
+        effect: deny
+        actions:
+          - pattern: "s3:DeleteObject"
+          - pattern: "s3:DeleteBucket"
+        resources:
+          - pattern: "arn:aws:s3:::app-data-prod"
+          - pattern: "arn:aws:s3:::app-data-prod/*"
+
+  # Logs bucket access
+  - id: s3-logs-reader
+    name: "S3 Logs Reader"
+    description: "Read access to log buckets"
+    permissions:
+      - id: perm-logs-read
+        effect: allow
+        actions:
+          - pattern: "s3:GetObject"
+          - pattern: "s3:ListBucket"
+        resources:
+          - pattern: "arn:aws:s3:::logs-*"
+          - pattern: "arn:aws:s3:::logs-*/*"
+
+  # Backup bucket management
+  - id: s3-backup-manager
+    name: "S3 Backup Manager"
+    description: "Full access to backup buckets"
+    permissions:
+      - id: perm-backup-full
+        effect: allow
+        actions:
+          - pattern: "s3:*"
+        resources:
+          - pattern: "arn:aws:s3:::backup-*"
+          - pattern: "arn:aws:s3:::backup-*/*"
+
+  # Admin role - full S3 access
+  - id: s3-admin
+    name: "S3 Administrator"
+    description: "Full S3 access for administrators"
+    permissions:
+      - id: perm-s3-admin
+        effect: allow
+        actions:
+          - pattern: "s3:*"
+        resources:
+          - pattern: "arn:aws:s3:::*"
+          - pattern: "arn:aws:s3:::*/*"
+
+  # IAM role management (dangerous!)
+  - id: iam-role-manager
+    name: "IAM Role Manager"
+    description: "Can create and modify IAM roles"
+    permissions:
+      - id: perm-iam-manage
+        effect: allow
+        actions:
+          - pattern: "iam:CreateRole"
+          - pattern: "iam:AttachRolePolicy"
+          - pattern: "iam:PutRolePolicy"
+          - pattern: "iam:PassRole"
+        resources:
+          - pattern: "arn:aws:iam::*:role/*"
+
+role_bindings:
+  # Developers get read/write to app data
+  - id: alice-writer
+    subject_id: dev-alice
+    role_id: s3-writer
+
+  - id: bob-reader
+    subject_id: dev-bob
+    role_id: s3-reader
+
+  # DevOps gets logs and backup access
+  - id: charlie-logs
+    subject_id: ops-charlie
+    role_id: s3-logs-reader
+
+  - id: charlie-backup
+    subject_id: ops-charlie
+    role_id: s3-backup-manager
+
+  # Service accounts
+  - id: lambda-reader
+    subject_id: lambda-processor
+    role_id: s3-reader
+
+  - id: ec2-writer
+    subject_id: ec2-app-server
+    role_id: s3-writer
+
+  # Admin gets everything (potential issue!)
+  - id: dana-admin
+    subject_id: admin-dana
+    role_id: s3-admin
+
+  - id: dana-iam
+    subject_id: admin-dana
+    role_id: iam-role-manager
+
+role_hierarchy:
+  # Writers inherit reader permissions
+  - child_role_id: s3-writer
+    parent_role_ids:
+      - s3-reader
+
+  # Admin inherits all
+  - child_role_id: s3-admin
+    parent_role_ids:
+      - s3-writer
+      - s3-logs-reader
+      - s3-backup-manager
+
+sod_constraints:
+  # Separation: Can't have both IAM management and S3 admin
+  # (Prevents privilege escalation via IAM)
+  - id: sod-iam-s3admin
+    name: "IAM/S3 Admin Separation"
+    type: role
+    exclusive_items:
+      - iam-role-manager
+      - s3-admin
+    description: "Prevents self-elevation via IAM role creation"
+
+  # Separation: Writers shouldn't also manage backups
+  # (Prevents hiding evidence of data tampering)
+  - id: sod-writer-backup
+    name: "Writer/Backup Separation"
+    type: role
+    exclusive_items:
+      - s3-writer
+      - s3-backup-manager
+    description: "Prevents tampering with both data and backups"
+
+critical_resources:
+  - resource_pattern:
+      pattern: "arn:aws:s3:::app-data-prod*"
+    required_actions:
+      - "s3:DeleteObject"
+      - "s3:DeleteBucket"
+    description: "Production data bucket - requires explicit protection"
+
+  - resource_pattern:
+      pattern: "arn:aws:iam::*:role/admin*"
+    required_actions:
+      - "iam:AttachRolePolicy"
+    description: "Admin IAM roles - must be protected"
+
+# Expected issues:
+# 1. admin-dana violates sod-iam-s3admin (has both s3-admin and iam-role-manager)
+# 2. ops-charlie violates sod-writer-backup (s3-backup-manager inherits from s3-writer via admin path? No, but check hierarchy)
+# 3. s3-writer has both ALLOW and DENY for s3:DeleteObject on overlapping resources

@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+
+{% block title %}Validation Results - Policy Validator{% endblock %}
+
+{% block content %}
+<div class="results-header">
+    <h1>Validation Results</h1>
+    <div class="policy-info">
+        <span class="policy-name">{{ policy_name }}</span>
+        <span class="policy-id">({{ policy_id }})</span>
+    </div>
+    <div class="meta-info">
+        <span>File: {{ filename }}</span>
+        <span>Validated: {{ timestamp }}</span>
+    </div>
+</div>
+
+<div class="summary-cards">
+    <div class="summary-card {% if has_critical %}critical{% elif has_high %}warning{% else %}success{% endif %}">
+        <div class="summary-number">{{ total_issues }}</div>
+        <div class="summary-label">Total Issues</div>
+    </div>
+    <div class="summary-card info-card">
+        <div class="summary-number">{{ summary.subjects }}</div>
+        <div class="summary-label">Subjects</div>
+    </div>
+    <div class="summary-card info-card">
+        <div class="summary-number">{{ summary.roles }}</div>
+        <div class="summary-label">Roles</div>
+    </div>
+    <div class="summary-card info-card">
+        <div class="summary-number">{{ summary.bindings }}</div>
+        <div class="summary-label">Bindings</div>
+    </div>
+</div>
+
+{% if total_issues == 0 %}
+<div class="no-issues">
+    <h2>No Issues Found</h2>
+    <p>Your policy passed all verification checks.</p>
+</div>
+{% else %}
+
+<div class="issues-breakdown">
+    <h2>Issues by Severity</h2>
+    <div class="severity-bar">
+        {% if issues_by_severity.critical %}
+        <div class="severity-segment critical" style="flex: {{ issues_by_severity.critical|length }};">
+            {{ issues_by_severity.critical|length }} Critical
+        </div>
+        {% endif %}
+        {% if issues_by_severity.high %}
+        <div class="severity-segment high" style="flex: {{ issues_by_severity.high|length }};">
+            {{ issues_by_severity.high|length }} High
+        </div>
+        {% endif %}
+        {% if issues_by_severity.medium %}
+        <div class="severity-segment medium" style="flex: {{ issues_by_severity.medium|length }};">
+            {{ issues_by_severity.medium|length }} Medium
+        </div>
+        {% endif %}
+        {% if issues_by_severity.low %}
+        <div class="severity-segment low" style="flex: {{ issues_by_severity.low|length }};">
+            {{ issues_by_severity.low|length }} Low
+        </div>
+        {% endif %}
+        {% if issues_by_severity.info %}
+        <div class="severity-segment info" style="flex: {{ issues_by_severity.info|length }};">
+            {{ issues_by_severity.info|length }} Info
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="issues-list">
+    {% for severity in ['critical', 'high', 'medium', 'low', 'info'] %}
+    {% if issues_by_severity[severity] %}
+    <div class="severity-section">
+        <h3 class="severity-heading {{ severity }}">{{ severity|upper }} ({{ issues_by_severity[severity]|length }})</h3>
+
+        {% for issue in issues_by_severity[severity] %}
+        <div class="issue-card {{ severity }}">
+            <div class="issue-header">
+                <span class="issue-type">{{ issue.type }}</span>
+                <span class="issue-severity {{ severity }}">{{ issue.severity }}</span>
+            </div>
+            <div class="issue-message">{{ issue.message }}</div>
+
+            {% if issue.affected %}
+            <div class="issue-affected">
+                <strong>Affected:</strong>
+                <ul>
+                    {% for item in issue.affected %}
+                    <li>{{ item }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            {% if issue.counterexample %}
+            <div class="issue-counterexample">
+                <strong>Counterexample:</strong>
+                <pre>{{ issue.counterexample }}</pre>
+            </div>
+            {% endif %}
+
+            {% if issue.recommendation %}
+            <div class="issue-recommendation">
+                <strong>Recommendation:</strong> {{ issue.recommendation }}
+            </div>
+            {% endif %}
+
+            {% if issue.remediation %}
+            <div class="remediation-section">
+                <h4>Fix Suggestion</h4>
+                <div class="remediation-summary">{{ issue.remediation.summary }}</div>
+
+                {% if issue.remediation.steps %}
+                <div class="remediation-steps">
+                    <strong>Steps:</strong>
+                    <ol>
+                        {% for step in issue.remediation.steps %}
+                        <li>
+                            <span class="step-action">{{ step.action }}</span>: {{ step.description }}
+                            {% if step.yaml_patch %}
+                            <details>
+                                <summary>View YAML Patch</summary>
+                                <pre class="yaml-patch">{{ step.yaml_patch }}</pre>
+                            </details>
+                            {% endif %}
+                        </li>
+                        {% endfor %}
+                    </ol>
+                </div>
+                {% endif %}
+
+                {% if issue.remediation.warnings %}
+                <div class="remediation-warnings">
+                    <strong>Warnings:</strong>
+                    <ul>
+                        {% for warning in issue.remediation.warnings %}
+                        <li>{{ warning }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endfor %}
+</div>
+{% endif %}
+
+{% if policy_content %}
+<div class="policy-source">
+    <h2>Policy Source</h2>
+    <pre class="policy-code">{{ policy_content }}</pre>
+</div>
+{% endif %}
+
+<div class="actions">
+    <a href="{{ url_for('index') }}" class="btn btn-secondary">Validate Another</a>
+    <a href="{{ url_for('examples') }}" class="btn btn-secondary">View Examples</a>
+</div>
+{% endblock %}

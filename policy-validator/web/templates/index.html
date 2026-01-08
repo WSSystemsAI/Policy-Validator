@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Policy - Policy Validator{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <h1>Policy-as-Code Validator</h1>
+    <p class="subtitle">Formal verification for access control policies using Z3 SMT solver</p>
+</div>
+
+<div class="upload-section">
+    <h2>Upload Policy File</h2>
+    <form action="{{ url_for('validate') }}" method="POST" enctype="multipart/form-data" class="upload-form">
+        <div class="file-input-wrapper">
+            <input type="file" name="policy_file" id="policy_file" accept=".yaml,.yml,.json" required>
+            <label for="policy_file" class="file-label">
+                <span class="file-icon">+</span>
+                <span class="file-text">Choose a policy file (YAML or JSON)</span>
+            </label>
+            <span class="file-name" id="file-name"></span>
+        </div>
+        <button type="submit" class="btn btn-primary">Validate Policy</button>
+    </form>
+</div>
+
+<div class="features">
+    <h2>What We Check</h2>
+    <div class="feature-grid">
+        <div class="feature-card">
+            <h3>Rule Conflicts</h3>
+            <p>Detect ALLOW/DENY conflicts that could lead to unexpected access decisions.</p>
+        </div>
+        <div class="feature-card">
+            <h3>SoD Violations</h3>
+            <p>Find Separation of Duties violations where users have mutually exclusive roles.</p>
+        </div>
+        <div class="feature-card">
+            <h3>Privilege Escalation</h3>
+            <p>Identify paths where users could gain elevated privileges.</p>
+        </div>
+        <div class="feature-card">
+            <h3>Redundant Rules</h3>
+            <p>Find redundant or shadowed rules that can be removed.</p>
+        </div>
+        <div class="feature-card">
+            <h3>Coverage Gaps</h3>
+            <p>Detect unprotected critical resources and missing access controls.</p>
+        </div>
+        <div class="feature-card">
+            <h3>Auto-Remediation</h3>
+            <p>Get actionable fix suggestions with YAML patches for each issue.</p>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('policy_file').addEventListener('change', function(e) {
+    const fileName = e.target.files[0]?.name || '';
+    document.getElementById('file-name').textContent = fileName;
+    document.querySelector('.file-text').textContent = fileName || 'Choose a policy file (YAML or JSON)';
+});
+</script>
+{% endblock %}
